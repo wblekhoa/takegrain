@@ -353,7 +353,7 @@ export function aiCommand(query, need, kind, tag = '') {
   return ['node tooling/video/find.mjs', q ? `"${q}"` : '', need ? `--need ${need}` : '', tag ? `--tag ${tag}` : '', kind ? `--kind ${kind}` : ''].filter(Boolean).join(' ');
 }
 
-export function createKnowledgeLibrary({ root, sidebar = null, headerControls = null, document, fetcher = fetch, clipboard = navigator.clipboard, onNavigate, videos = () => [], saveLink = null }) {
+export function createKnowledgeLibrary({ assistant, root, sidebar = null, headerControls = null, document, fetcher = fetch, clipboard = navigator.clipboard, onNavigate, videos = () => [], saveLink = null }) {
   const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
   const button = (label, fn, cls = 'button') => { const b = el('button', label, cls); b.type = 'button'; b.addEventListener('click', fn); return b; };
   // Basket: lives in this viewer's browser (a convenience; nothing is shared or written), kept across library pages.
@@ -486,7 +486,7 @@ export function createKnowledgeLibrary({ root, sidebar = null, headerControls = 
       if (!exploring && !KNOWLEDGE_SCOPES[scope]) loaded.shelves = await shelfCounts(fetcher);
       if (request !== generation) return; data = loaded;
       root.setAttribute('aria-busy', 'false'); root.replaceChildren();
-      if (exploring) renderExplore({ root, el, button, items: loaded.items, sourcesOf: it => pictureOf(it, loaded), previewImage, onNavigate });
+      if (exploring) renderExplore({ assistant, root, el, button, items: loaded.items, sourcesOf: it => pictureOf(it, loaded), previewImage, onNavigate });
       else browse(params, scoped(loaded, params.get('scope')), loaded.items);
     } catch {
       if (request !== generation) return;

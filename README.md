@@ -4,7 +4,13 @@
 
 A local video studio for you and your AI assistant. Start from an idea, find a style, borrow single techniques from finished films, and copy a ready prompt into the AI you already use. Bring your own MP4s into projects, inspect drafts in the browser, plan posts and review channel results.
 
-**Using an AI assistant?** Open the cloned folder and ask it to [follow the AI guide](docs/AI.md). [Open the local web app](#start) · [Manage an existing video](#bring-your-own-video) · [Plan a post](#plan-a-post)
+## Start with an AI assistant
+
+Open the cloned or unzipped folder in an assistant that can read files and run local commands. Paste this into chat. Replace the perfume ad with your own idea if you like.
+
+> Read docs/AI.md. Check Node and run node ph.mjs doctor --check. Keep my current data folder. If uninitialized, create the sample workspace. Open the local web app and give me its actual address. Show me where to find my videos, resources and calendar. Use style recipe to explain a 20-second portrait perfume ad. Show me one short test plan. Do not install packages, render, sync external data or publish.
+
+[AI guide](docs/AI.md) · [Install and open TakeGrain](#start) · [Manage an existing video](#bring-your-own-video) · [Plan a post](#plan-a-post)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/films-still.webp">
@@ -22,25 +28,32 @@ You need [Node.js 22 or newer](https://nodejs.org/). There is nothing else to in
 ```sh
 git clone https://github.com/wblekhoa/takegrain.git
 cd takegrain
-npm start
 ```
 
-No Git? Choose **Code**, then **Download ZIP**, and run `npm start` in the unzipped folder.
+No Git? Choose **Code**, then **Download ZIP** and open a terminal in the unzipped folder.
+
+- **Try the samples**. Run `npm start` to open TakeGrain with POP. and BLOOM.
+- **Start with your own projects**. Before the first launch, run `node ph.mjs init --empty`, then `npm start`. The resource library is still available.
+- **Already using TakeGrain?** Run `node ph.mjs doctor --check` to verify the data folder, then `npm start`. Clones on the same computer can share that folder.
+
+If a browser tab does not open, copy the full local URL printed in the terminal.
 The app opens in your browser and runs only on your computer. The interface is in English; choose **VI** at the bottom of the sidebar for Vietnamese. Some longer guides are in Vietnamese only.
 
 Next time, run `npm start` again or double-click `TakeGrain.command` (macOS) or `TakeGrain.cmd` (Windows). Only macOS has been tested so far; if something breaks on Windows or Linux, please [open an issue](https://github.com/wblekhoa/takegrain/issues).
 
 ## Try this first
 
+In **Explore**, open **Start with AI**. Choose **Try the sample brief** to see suggestions immediately. Or enter your idea above, review the request and select **Copy for AI**. Paste it into the assistant that has your TakeGrain folder open. The copy button only writes to your clipboard.
+
 1. In **Explore**, enter “20-second vertical perfume ad, glass bottle, no text”. In **Styles**, expand **Suggested recipe** to see the reason for each choice.
 2. Choose **Add recipe to mixer**, review the roles and edit the brief. **Copy for AI** prepares a prompt for your own assistant. Planning runs locally without an AI service.
 3. Open **What’s inside > Resource quality** to browse cards with prompts. The seeded installation has 118 techniques and 52 styles with prompts, including two sample films. Counts change with your data.
 
-## Start with an AI assistant
+## Plan a video project
 
-Open this folder in an assistant that can read files and run commands. Paste this request.
+In **Explore**, describe a video such as “20-second vertical perfume ad, glass bottle, no text” and choose **Plan video**. Expand **Recipe** to see the reasons behind each card. Edit the title, frame shape, duration and shots before selecting **Create project**.
 
-> Read docs/AI.md. Check Node and run node ph.mjs doctor --check. Keep my current data folder. If uninitialized, create the sample workspace. Open the local web app and give me its actual address. Show me where to find my videos, resources and calendar. Use style recipe to explain a 20-second portrait perfume ad. Show me one short test plan. Do not install packages, render, sync external data or publish.
+Use **All videos > Overview > Production progress** to resume. Tick tasks as you finish them. Editing a shot reopens that shot and the final edit and export checks. Use **Copy for AI** to continue in your assistant. The offline planner uses local rules and up to four shots. Your assistant can [supply its own timed storyboard](docs/AI.md#project-assistant). The checklist never renders, approves or publishes a video.
 
 ## Bring your own video
 

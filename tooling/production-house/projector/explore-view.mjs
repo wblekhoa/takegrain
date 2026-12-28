@@ -80,7 +80,7 @@ export function libraryGroups(items, shelves, jobs = {}) {
   }).filter(l => l.groups.length);
 }
 
-export function renderExplore({ root, el, button, items, sourcesOf, previewImage, onNavigate }) {
+export function renderExplore({ assistant, root, el, button, items, sourcesOf, previewImage, onNavigate }) {
   const page = el('div', undefined, 'explore');
   const ask = el('form', undefined, 'explore-ask');
   const title = el('label', t('What video do you want to make?'), 'explore-title');
@@ -88,9 +88,41 @@ export function renderExplore({ root, el, button, items, sourcesOf, previewImage
   field.placeholder = t('A cozy coffee shop, slow pace');
   const go = leadIcon(el('button', t('Find a style'), 'button primary'), 'search'); go.type = 'submit';
   const line = el('div', undefined, 'explore-line'); line.append(field, go);
-  ask.append(title, line);
+  const starter = el('details', undefined, 'explore-starter');
+  const sample = t('20-second vertical perfume ad, glass bottle, no text');
+  const request = el('textarea');
+  request.readOnly = true;
+  request.rows = 5;
+  request.setAttribute('aria-label', t('Request for your assistant'));
+  const status = el('span', '', 'muted');
+  status.setAttribute('role', 'status');
+  function updateRequest() {
+    request.value = t('Read docs/AI.md and run node ph.mjs doctor --check. Keep my workspace. If it is ready, use style recipe for this brief: {0}. Explain the choices and suggest one test shot. Do not install, render, sync or publish.', JSON.stringify(field.value.trim() || sample));
+    status.textContent = '';
+  }
+  field.addEventListener('input', updateRequest);
+  updateRequest();
+  const copy = button(t('Copy for AI'), async () => {
+    const text = request.value;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (text === request.value) status.textContent = t('Copied.');
+    } catch {
+      request.select();
+      status.textContent = t('Select and copy the request manually.');
+    }
+  });
+  const actions = el('div', undefined, 'button-row');
+  actions.append(copy, button(t('Try the sample brief'), () => onNavigate(styleSearch(sample))), status);
+  starter.append(el('summary', t('Start with AI')), el('p', t('Open the TakeGrain folder in your AI assistant and paste this request.'), 'muted'), request, actions);
+  ask.append(title, line, starter);
   ask.addEventListener('submit', event => { event.preventDefault(); onNavigate(styleSearch(field.value)); });
   page.append(ask);
+  if(assistant){
+    const {trigger,panel}=assistant(field);
+    line.append(trigger);
+    page.append(panel);
+  }
   for (const [i, routes] of pictureRoutes(items, sourcesOf).entries()) {
     if (!routes.length) continue;
     const group = el('section', undefined, 'explore-group'), grid = el('div', undefined, 'explore-routes');

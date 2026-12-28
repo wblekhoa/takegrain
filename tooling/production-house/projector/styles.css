@@ -1990,6 +1990,10 @@ dialog.ds-dialog { overscroll-behavior: contain; }
 .explore-line { display: flex; gap: var(--spacing-3); width: min(100%, 640px); }
 .explore-line input { flex: 1; min-width: 0; min-height: 48px; font-size: var(--text-body-lg); }
 .explore-line .button { min-height: 48px; white-space: nowrap; }
+.explore-starter { width: min(100%, 640px); min-width: 0; margin: 0; }
+.explore-starter summary { width: fit-content; margin-inline: auto; }
+.explore-starter textarea { width: 100%; resize: vertical; margin-top: var(--spacing-3); }
+.explore-starter .button-row { flex-wrap: wrap; align-items: center; margin-top: var(--spacing-3); }
 .explore-group { display: grid; gap: var(--spacing-4); }
 .explore-group h2 { margin: 0; font-size: var(--text-title-md); line-height: var(--text-title-md--line-height); }
 .explore-routes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--spacing-5) var(--spacing-4); }
@@ -2106,3 +2110,35 @@ dialog.ds-dialog { overscroll-behavior: contain; }
 #video-import p { margin: var(--spacing-1) 0 0; }
 #video-import .button-row { margin: 0; flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { #video-import { transition:none; } }
+
+/* PH-UI-001 · Project Assistant */
+.project-preview { width: min(100%, 960px); margin: 0 auto; padding: var(--spacing-6); }
+.project-preview[hidden] { display: none; }
+.project-preview form, .project-progress .ph-card-body, .project-recipe > div { display: grid; gap: var(--spacing-4); min-width: 0; overflow-wrap: anywhere; }
+.project-preview form > p:empty, .project-progress p:empty { display:none; }
+.project-preview h2, .project-preview h3, .project-preview p, .project-progress p, .project-recipe { margin: 0; }
+.project-preview h2 { font-size: var(--text-title-lg); }
+.project-settings, .project-shots { display: grid; gap: var(--spacing-4); grid-template-columns: minmax(0,1fr) 9em 8em; }
+.project-shots { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.project-preview label { display: grid; align-content: start; gap: var(--spacing-2); font-weight: 500; min-width: 0; }
+.project-preview :is(input,select,textarea) { min-width: 0; width: 100%; font-weight: 400; }
+.project-preview textarea { resize: vertical; }
+.project-recipe > div { gap: var(--spacing-1); padding-block: var(--spacing-3); border-top: 1px solid var(--line); }
+.project-task { display: flex; gap: var(--spacing-3); align-items: center; padding-block: var(--spacing-3); border-top: 1px solid var(--line); }
+.project-task label { display: flex; flex: 1; align-items: baseline; gap: var(--spacing-3); cursor: pointer; }
+.project-task .button { flex: none; }
+.project-edit { width: 100%; display: grid; gap: var(--spacing-2); }
+.project-edit textarea { width: 100%; resize: vertical; }
+.project-tasks input[type=checkbox] { flex: none; width: 16px; height: 16px; min-height: 0; }
+.project-tasks small { margin-inline-start: var(--spacing-3); }
+.project-tasks span span { display: block; margin-top: var(--spacing-1); }
+.project-progress progress { width: 100%; height: 8px; accent-color: var(--fill-brand-default); }
+.project-progress .button { justify-self: start; }
+@container ph-main (max-width: 690px) {
+  .project-shots, .project-settings { grid-template-columns: minmax(0,1fr); }
+  .explore-line { flex-direction: column; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-preview:not([hidden]) { animation: project-reveal var(--ph-normal) ease-out; }
+  @keyframes project-reveal { from { opacity: 0; transform: translateY(4px); } }
+}

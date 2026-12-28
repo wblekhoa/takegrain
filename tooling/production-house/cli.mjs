@@ -287,7 +287,7 @@ export async function runCli({
   argv = process.argv.slice(2),
   stdout = process.stdout,
   stderr = process.stderr,
-  workspaceRoot = workspace(),
+  workspaceRoot,
   serverFactory = createProductionHouseServer,
   publishStudioLoader = loadPublishStudio,
 } = {}) {
@@ -298,7 +298,7 @@ export async function runCli({
       return 0;
     }
 
-    const invocationRoot = fs.realpathSync(workspaceRoot);
+    const invocationRoot = fs.realpathSync(workspaceRoot ?? workspace());
     const root = parsed.flags.root === undefined
       ? invocationRoot
       : fs.realpathSync(path.isAbsolute(parsed.flags.root)
@@ -325,7 +325,7 @@ export async function runCli({
       const server = serverFactory({ workspaceRoot: root, host, port, publishStudio: await publishStudioLoader(), ...await studioOptions(root) });
       try {
         const address = await server.listen();
-        stdout.write(`http://${address.address}:${address.port}/production-house\n`);
+        stdout.write(`http://${address.address}:${address.port}/takegrain\n`);
       } catch (error) {
         await server.close().catch(() => {});
         throw error;

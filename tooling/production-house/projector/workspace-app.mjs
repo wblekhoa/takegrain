@@ -1,5 +1,6 @@
 import {bothWays,dataText,languageSwitch,locale,localizePage,plural,t} from './i18n.mjs';
 import {openChannels} from './channels.mjs';
+import {projectPreview,productionProgress} from './project-assistant.mjs';
 import {scopedStorage,workspaceId} from './knowledge-library.mjs';
 const draftStorage=scopedStorage();
 import { createAnalyticsView } from './analytics-view.mjs';
@@ -454,7 +455,7 @@ async function restoreRoute(force = false) {
     try {
       const result = await api('/__production-house/workspace?' + new URLSearchParams({ id: key }));
       if (requestId !== loadId) return;
-      workspace = localizeWorkspace(result.workspace); workspace.linkedPosts=result.linkedPosts; events = result.events; eventStore = result.eventStore ?? null; productionKey = key;
+      workspace = localizeWorkspace(result.workspace); workspace.productionPlan=result.productionPlan; workspace.linkedPosts=result.linkedPosts; events = result.events; eventStore = result.eventStore ?? null; productionKey = key;
       auditState = result.audit ?? null; decisionInbox = result.decisionInbox ?? null; videoStatus = result.videoStatus ?? null;
       $('item-search').value = '';
       status(t('Items: {0} · links: {1} · read at {2}', workspace.items.length, workspace.edges.length, new Date(result.refreshedAt).toLocaleTimeString(locale)), false, true);
@@ -1647,6 +1648,8 @@ function renderOverview() {
     }
     postsCard.body.append(rows);
   }
+  if(workspace.productionPlan===null)root.append(node('p',t('Could not read the storyboard. Check the project files.'),'note-box'));
+  if(workspace.productionPlan)root.append(productionProgress(workspace,projectRequest,phCard));
   root.append(grid, postsCard.card, detail.element);
   if (overviewReopen) { const back = overviewReopen; overviewReopen = null; [...(root.querySelectorAll?.('[data-post]') ?? [])].find(n => n.dataset.post === back)?.click?.(); }
 }
@@ -1752,7 +1755,17 @@ $('studio-nav-items').addEventListener('click', event => { if (menuAbovePage() &
 const techniqueLibrary = createTechniqueLibrary({ root: $('technique-library-view'), sidebar: $('technique-sidebar'), headerControls: $('library-header-controls'), renderDocument: documentViewer, renderResources: renderCraftResources, returnTitle: key => { const p = catalog.find(p => p.key === key); return p?.title || p?.slug || ''; }, document, window, onNavigate: hash => { location.hash = hash; } });
 const styleLibrary = createStyleLibrary({ root: $('style-library-view'), sidebar: $('style-sidebar'), headerControls: $('library-header-controls'), document, onNavigate: hash => { location.hash = hash; } });
 const referenceLibrary = createReferenceLibrary({ root: $('reference-library-view'), sidebar: $('reference-sidebar'), headerControls: $('library-header-controls'), document, onNavigate: hash => { location.hash = hash; } });
-const knowledgeLibrary = createKnowledgeLibrary({ root: $('knowledge-library-view'), sidebar: $('knowledge-sidebar'), headerControls: $('library-header-controls'), document, videos: () => catalog.map(p => ({ key: p.key, title: p.title || p.slug || p.ownerPath, group: catalogValue(p, 'project') === '__undeclared__' ? t('Not declared') : catalogValue(p, 'project') })), saveLink: async url => { const session = await api('/__production-house/workspace-session'); return api('/__production-house/reference-link', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ph-review-token': session.token }, body: JSON.stringify({ url }) }); }, onNavigate: hash => { location.hash = hash; } });
+async function projectRequest(input) {
+  const {token}=await api('/__production-house/workspace-session');
+  return api('/__production-house/project',{method:'POST',headers:{'content-type':'application/json','x-ph-review-token':token},body:JSON.stringify(input)});
+}
+async function openCreatedProject(slug) {
+  await loadCatalog();
+  const item=catalog.find(p=>p.ownerPath==='projects/local/'+slug);
+  if(!item)throw Error();
+  location.hash=new URLSearchParams({production:item.key,view:'overview'}).toString();
+}
+const knowledgeLibrary = createKnowledgeLibrary({ assistant:field=>projectPreview(field,projectRequest,openCreatedProject), root: $('knowledge-library-view'), sidebar: $('knowledge-sidebar'), headerControls: $('library-header-controls'), document, videos: () => catalog.map(p => ({ key: p.key, title: p.title || p.slug || p.ownerPath, group: catalogValue(p, 'project') === '__undeclared__' ? t('Not declared') : catalogValue(p, 'project') })), saveLink: async url => { const session = await api('/__production-house/workspace-session'); return api('/__production-house/reference-link', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ph-review-token': session.token }, body: JSON.stringify({ url }) }); }, onNavigate: hash => { location.hash = hash; } });
 const soundLibrary = createSoundLibrary({ root: $('sound-library-view'), sidebar: $('sound-sidebar'), headerControls: $('library-header-controls'), document, studio: connectedStudio });
 const styleRegistryLibrary = createStyleRegistryLibrary({ root: $('style-registry-view'), headerControls: $('library-header-controls'), document });
 const showcaseLibrary = createShowcaseLibrary({ root: $('showcase-library-view'), sidebar: $('showcase-sidebar'), headerControls: $('library-header-controls'), document, onNavigate: hash => { location.hash = hash; } });

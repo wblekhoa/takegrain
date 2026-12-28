@@ -12,6 +12,10 @@ export: []
 
 # Quyết định kiến trúc
 
+**2026-12-28** · PH-DATA-003 · Giữ luồng lập kế hoạch trên bản cài sạch bằng cách dùng bộ chọn thẻ hiện có và mẫu theo chủ đề. Trợ lý AI của người dùng có thể thay phác thảo bằng phân cảnh riêng qua JSON. Tách tiến độ thủ công khỏi trạng thái bản dựng để tránh coi việc đánh dấu là duyệt phim. Có thể bỏ giao diện trợ lý và vẫn đọc dự án nháp bằng danh sách dự án cũ.
+
+**2026-12-28** · PH-UI-001 · Trên bản clone mới, trang Khám phá thiếu cách chuyển ý tưởng cho trợ lý. Đặt yêu cầu mẫu trong mục có thể thu gọn để giữ ô tìm phong cách là thao tác chính. Người dùng tự dán vào AI đã chọn. Có thể bỏ mục này mà không thay đổi dữ liệu.
+
 **2026-12-28** · PH-DATA-001 · Chủ sản phẩm yêu cầu thả video để tự nhận thông số, tạo dự án và nối với lịch. Bản đầu chọn MP4 để chạy trên máy sạch với Node. Giữ một bản sao nên cần thêm dung lượng. Người dùng chọn kênh và thời gian trước khi lưu nháp.
 
 **2026-12-28** · PH-DATA-002 · Trần tổng có thể bỏ cả nguồn khi kho lớn dần. Giữ kiểm tra từng nguồn và từng thẻ, phân trang kết quả CLI. Tệp cục bộ và đánh giá đã lưu quyết định mức sử dụng, nên hai máy có thể khác mức. Kiểm thử 10.002 thẻ trong `test/style-sources.test.mjs`. Có thể gỡ bộ phân loại mà không cần đổi dữ liệu đã lưu.

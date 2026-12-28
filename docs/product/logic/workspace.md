@@ -18,6 +18,8 @@ relations:
 
 ### PH-DATA-001 · Vị trí và quyền
 
+**Live** · CLI phân tích lệnh chuyển tiếp trước khi mở kho để tránh chép phim khi gõ sai tên lệnh hoặc cờ danh sách. `doctor --check` trả `web.routes`, `preview.optional` và `sampleProjects` theo manifest. Kiểm tra bằng `test/onboarding.test.mjs`. Máy chủ in đường dẫn `/takegrain`, vẫn nhận địa chỉ cũ.
+
 POST `/__production-house/import-video` kiểm tra phiên, workspace và origin, nhận một MP4 tối đa 4 GiB mỗi lần. Ghi tạm ngoài danh sách dự án, đọc chỉ mục tối đa 32 MiB, lấy track hình đầu tiên, tính cả xoay và fps trung bình. Chỉ chuyển vào `projects/local/video-<24 ký tự đầu SHA-256>` sau khi có manifest, brief và bản ứng viên. Kiểm tra lại hash trước khi dùng lại bản sao. PH-COM-001 lưu `videoProject` nội bộ và tra khóa video khi dựng lịch. Chặn gửi Buffer nếu bài gắn dự án thiếu URL video.
 
 **Live** · `doctor --check` xác định kho mà không tạo thư mục, chép phim hoặc lưu hồ sơ. Kho chưa khởi tạo trả `uninitialized` với hai số đếm `null`. Kho hợp lệ trả `ready`. Sai cờ của `init` hay `doctor` và thư mục không được nhận diện đều báo lỗi. Giữ hành vi tạo mẫu của `doctor`. Kiểm tra bằng `test/onboarding.test.mjs`.
@@ -39,6 +41,10 @@ Một bản xem thử cho mỗi mẫu trong Git. Khởi tạo sao chép sang kho
 **PH-DATA-002 · Live** · Trang tổng quan gọi `video-knowledge.json?quality=1` để tính độ phủ và nhóm nghi trùng trên cùng danh mục với CLI. Hai thanh đếm theo loại technique và style, gồm cả phim mẫu có prompt. Không cộng thư viện art và registry riêng. Bản sạch tải 117 bài kỹ thuật và 50 bài phong cách theo ID từ hai tệp guides trong shared/video. Bài phong cách giữ prompt nguồn nếu đã có. Kiểm thử trong `test/first-run.test.mjs` và `tools/check-ui.mjs`.
 
 **PH-DATA-002 · Live** · `style recipe` và Phong cách dùng chung `brief-recipe.mjs` để chọn các thẻ trong kho, ưu tiên lựa chọn trực tiếp và giải thích từng vai trò. Kiểm tra các ràng buộc chữ, âm thanh, máy cố định và 3D. Thiếu dữ kiện trả `needs-detail`. Không tự tạo dự án, render hay đăng. Kiểm thử bằng `test/first-run.test.mjs` và `tools/check-ui.mjs`.
+
+### PH-DATA-003 · Kế hoạch sản xuất
+
+**Live** · `project plan` đọc công thức của kho hiện tại. Thiếu dữ kiện thì hỏi thêm. Bản cục bộ chia 1 đến 4 cảnh theo chủ đề, mặc định 30 giây, 16:9, 30 fps. `project create --json` đối chiếu dấu vân tay của đề xuất và nhận tối đa 60 cảnh có mốc kết thúc tăng dần đến đúng thời lượng. Tạo nháp qua thư mục tạm, lưu brief, công thức và kế hoạch trong source. Chỉ chấp nhận dự án do trợ lý tạo khi cập nhật. Khóa ghi và kiểm tra revision chung cho web và CLI. Sửa cảnh mở lại cảnh, dựng và kiểm tra bản xuất. Không đổi trạng thái duyệt hoặc đăng. Kiểm tra bằng `test/onboarding.test.mjs`, `test/social.test.mjs` và `tools/check-ui.mjs`.
 
 ### PH-COM-001 · Lịch và số liệu
 

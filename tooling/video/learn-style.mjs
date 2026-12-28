@@ -119,7 +119,9 @@ export async function learnStyle(root, rel, {good,keep='',expected}={}) {
   return {id,created:true,missing};
 }
 
-export async function styleCommand(root,[action='list',...args]) {
+export const briefLanguage=idea=>/[đ\u0300\u0301\u0302\u0303\u0306\u0309\u031b\u0323]/u.test(idea.toLowerCase().normalize('NFD'))?'vi':'en';
+
+export async function styleCommand(root,[action='list',...args],locale) {
   if (action==='learn') return learnStyle(root,args[0],{good:args.includes('--good'),keep:args.includes('--keep')?args[args.indexOf('--keep')+1]:''});
   const {items,feedStats=[]} = catalog(root,readLearned(root));
   const art = json(toolRoot(root),'shared/video/art-styles.json').styles ?? [];
@@ -143,7 +145,7 @@ export async function styleCommand(root,[action='list',...args]) {
   if (action==='list') return items.filter(i=>i.sample).map(i=>({key:key(i),title:i.title,format:i.sample.format}));
   if (action==='recipe') {
     const brief=args.join(' ').trim();
-    const language=/[ăâđêôơưà-ỹ]/iu.test(brief)?'vi':'en';
+    const language=locale ?? briefLanguage(brief);
     const {rows,...plan}=briefRecipe(items,brief,{language});
     if(!rows.length) return {...plan,ingredients:[]};
     const prompts=techniquePrompts(root);

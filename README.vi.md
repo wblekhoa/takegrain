@@ -13,13 +13,14 @@ Sản xuất video cùng AI trên máy của bạn. Xem hai phim 35 giây **POP.
 
 ## Bắt đầu cùng AI
 
-Bạn cần Git và [Node.js 22 trở lên](https://nodejs.org/). Nếu chưa dùng Git, chọn **Code**, rồi **Download ZIP**.
+Bạn cần [Node.js 22 trở lên](https://nodejs.org/). Nếu chưa dùng Git, chọn **Code**, rồi **Download ZIP**, giải nén và mở thư mục có `ph.mjs`. Nếu có Git, chạy hai lệnh sau.
+
 ```sh
 git clone https://github.com/wblekhoa/takegrain.git
 cd takegrain
 ```
 
-Mở thư mục vừa tải trong công cụ AI có thể đọc tệp và chạy lệnh trên máy. Dán đoạn này vào chat.
+Mở thư mục vừa tải trong công cụ AI có thể đọc tệp và chạy lệnh trên máy. Dán đoạn này vào chat. Bạn có thể thay quảng cáo nước hoa bằng ý tưởng của mình.
 
 > Đọc README.vi.md và docs/AI.md. Kiểm tra Node và chạy node ph.mjs doctor --check. Giữ kho hiện có. Nếu chưa có kho, khởi tạo hai phim mẫu. Mở web local và cho tôi địa chỉ thực tế. Chỉ tôi nơi quản lý video, tài nguyên và lịch đăng. Dùng style recipe để đề xuất công thức quảng cáo nước hoa 20 giây khổ dọc, giải thích lựa chọn và đề xuất một cảnh thử. Chưa cài gói, đồng bộ nguồn, render hoặc đăng bài.
 
@@ -39,6 +40,8 @@ Nếu TakeGrain báo không nhận ra thư mục, giữ nguyên thư mục đó 
 
 ## Mở lại
 
+Nếu trình duyệt chưa mở, dán nguyên địa chỉ `http://127.0.0.1:…/takegrain` mà terminal in ra. Các bản clone trên cùng máy có thể dùng chung kho mặc định. Kiểm tra trường `data` bằng `node ph.mjs doctor --check` trước khi nhập video.
+
 - **macOS** · bấm đúp `TakeGrain.command`. Chạy `node ph.mjs open --desktop` một lần để đặt lối tắt lên Desktop.
 - **Windows** · bấm đúp `TakeGrain.cmd`.
 - **Terminal** · chạy `npm start`. Muốn chủ động dừng máy chủ, dùng `npm run serve` rồi Ctrl+C. Mở địa chỉ TakeGrain in ra trên máy.
@@ -49,7 +52,18 @@ Trang **Explore** mở đầu tiên. Gõ ý tưởng hoặc chọn một ảnh g
 
 Trong **Library → Styles**, tìm BLOOM., mở phim rồi chọn **Use as a template**. Đổi một vai trò rồi chọn **Copy for AI**. Bản xem thử là 360×640, 30 fps. Mã cảnh, âm nhạc và công thức nằm trong [hai dự án mẫu](examples/projects/demo).
 
+## Từ ý tưởng đến dự án
+
+1. Trong **Khám phá**, nhập “Quảng cáo nước hoa 20 giây, khổ dọc, chai thủy tinh, không chữ” và chọn **Lập kế hoạch**.
+2. Mở **Công thức** để xem lý do chọn thẻ. Sửa tên, tỷ lệ, thời lượng và hành động từng cảnh. Bản xem trước chưa tạo tệp.
+3. Chọn **Tạo dự án**. Trong **Tổng quan**, đánh dấu từng việc đã làm hoặc chọn **Sửa cảnh**. Mở lại ở **Tất cả video**. Bước tiếp theo là việc đầu tiên chưa đánh dấu.
+4. Muốn AI viết phân cảnh chi tiết hơn, dùng **Sao chép cho AI** ở phần **Tiến độ sản xuất** và dán vào trợ lý đang mở repo này.
+
+TakeGrain tự ghép thẻ và phác thảo tối đa bốn cảnh trên máy. Trợ lý AI của bạn có thể [viết storyboard riêng](docs/AI.md#project-assistant) với thời lượng khác nhau cho từng cảnh. Danh sách việc do bạn và trợ lý cập nhật. Đánh dấu xong không tự dựng, duyệt hay đăng phim.
+
 ## Từ ý tưởng đến công thức
+
+Trong **Khám phá**, mở **Bắt đầu cùng AI**. Bấm **Thử ý tưởng mẫu** để xem ngay gợi ý. Hoặc nhập ý tưởng của bạn ở ô phía trên, đọc lại yêu cầu rồi chọn **Sao chép cho AI**. Dán vào trợ lý đang mở thư mục TakeGrain. Nút sao chép chỉ đưa văn bản vào bộ nhớ tạm.
 
 Trong **Khám phá**, nhập “Quảng cáo nước hoa cao cấp 20 giây, khổ dọc, không chữ”. Sang **Phong cách**, mở **Công thức đề xuất** để xem lý do chọn từng thẻ. Chọn **Thêm vào bộ phối**, kiểm tra vai trò, sửa prompt rồi chọn **Sao chép cho AI**. Công thức được chọn trên máy bằng quy tắc và tài nguyên có sẵn.
 

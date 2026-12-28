@@ -266,3 +266,30 @@ test('PH-DATA-001 local MP4 import, duplicate protection and linked calendar dra
   const approved=await call({...post,action:'approve'});
   await assert.rejects(call({...approved,action:'schedule',confirm:post.id}),/public HTTPS/);
 });
+
+test('PH-DATA-003 project API requires a local session and a matching preview',async t=>{
+  const root=path.join(tmp(),'studio');init(root);
+  const server=createProductionHouseServer({workspaceRoot:root});
+  const {port}=await server.listen();t.after(()=>server.close());
+  const origin='http://127.0.0.1:'+port,url=origin+'/__production-house/';
+  const {token}=await (await fetch(url+'workspace-session')).json();
+  const send=(body,headers)=>fetch(url+'project',{method:'POST',body:JSON.stringify(body),headers:{
+    origin,'x-ph-workspace':identity(root),'x-ph-review-token':token,'content-type':'application/json',...headers}});
+  const input={op:'plan',idea:'Vertical coffee ad, 20s',language:'en'};
+  assert.equal((await send(input,{origin:'https://example.org'})).status,403);
+  assert.equal((await send(input,{'x-ph-workspace':'another'})).status,409);
+  assert.equal((await send(input,{'x-ph-review-token':''})).status,403);
+  const {fingerprint,scenes}=await (await send(input)).json();
+  assert.ok(fingerprint);
+  const create={...input,op:'create',fingerprint,outputRatio:'1:1',outputSeconds:17,actions:scenes.map(s=>s.action)};
+  assert.equal((await send({...create,idea:'product launch'})).status,409);
+  assert.equal((await send({...create,actions:[]})).status,422);
+  assert.equal((await send({...create,outputRatio:'constructor'})).status,422);
+  const result=await (await send(create)).json();
+  assert.equal(result.scenes.at(-1).end,17);
+  assert.equal(result.format.ratio,'1:1');
+  const step={op:'update',slug:result.slug,revision:1,step:'script',done:true};
+  assert.equal((await send({...step,slug:'../project'})).status,422);
+  assert.equal((await send(step)).status,200);
+  assert.equal((await send(step)).status,409);
+});

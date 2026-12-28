@@ -18,7 +18,7 @@ export function briefRecipe(items,brief,{styles,language=lang,pick}={}) {
   const locked=excludes('camera motion|camera movement|camera moves|di chuyen may|chuyen dong may|lia may') || match(/\b(static camera|locked camera|may co dinh|may dung yen|khung hinh co dinh)\b/);
   const quiet=has('calm','cozy','minimal','luxury') || match(/\b(cham|slow|gentle)\b/);
   const portrait=match(/\b(9 16|vertical|portrait video|doc|shorts|reels|tiktok)\b/);
-  const time=brief.match(/\b(\d{1,4})\s*(s|sec|seconds?|giay|giây|phut|phút|min|minutes?)\b/iu);
+  const time=brief.match(/\b(\d{1,4})\s*(?:[-\u2010\u2011]\s*)?(s|sec|seconds?|giay|giây|phut|phút|min|minutes?)\b/iu);
   const seconds=time?Number(time[1])*(/^(ph|m)/i.test(time[2])?60:1):null;
   const constraints={silent,noText,captionsAllowed:captions,flat,locked,portrait,seconds};
   const usable=it=>it.kind==='style' && (it.sample?.prompt || it.promptText) &&
@@ -104,5 +104,5 @@ export function briefRecipe(items,brief,{styles,language=lang,pick}={}) {
   }
   if(portrait) use('edit-reframe-vertical','Tham khảo','Kiểm tra chủ thể và mép khung khi dựng dọc.','Check focal points and edges in the portrait crop.');
   if(rows.length<2){rows.length=0;return none();}
-  return {status:'suggested',constraints,rows};
+  return {status:'suggested',profile,constraints,rows};
 }

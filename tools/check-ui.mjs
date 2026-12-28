@@ -177,6 +177,28 @@ async function explore(page,base) {
   await layout(page,'explore','.explore-route img');
   assert.equal(await page.locator('#page-title').innerText(),'Explore');
   assert.ok(await routes.count()>=9);
+  const starter=page.locator('.explore-starter');
+  await starter.locator('summary').click();
+  const request=starter.locator('textarea');
+  assert.match(await request.inputValue(),/perfume ad/);
+  await page.locator('#explore-idea').fill('A "coffee" shop');
+  assert.ok((await request.inputValue()).includes(JSON.stringify('A "coffee" shop')));
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+    writeText:async text=>{window.copiedRequest=text;}
+  }}));
+  await starter.getByText('Copy for AI').click();
+  assert.equal(await page.evaluate(()=>window.copiedRequest),await request.inputValue());
+  await page.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw Error('Denied');};});
+  await starter.getByText('Copy for AI').click();
+  await starter.getByText('Select and copy the request manually.').waitFor();
+  assert.ok(await request.evaluate(el=>el.selectionStart===0 && el.selectionEnd===el.value.length));
+  await page.evaluate(()=>{delete navigator.clipboard;delete window.copiedRequest;});
+  await starter.getByText('Try the sample brief').click();
+  await page.getByText('Suggestions for your idea').waitFor();
+  assert.match(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('q'),/20-second/);
+  await page.goBack();
+  await routes.first().waitFor();
+  console.log('PASS AI starter with custom brief');
   const pictures=await routes.locator('img').evaluateAll(imgs=>imgs.map(i=>i.src));
   assert.equal(new Set(pictures).size,pictures.length);
   // A picture that cannot load keeps its frame, so the label stays in line.
@@ -537,6 +559,42 @@ async function exercise(page,base) {
   assert.equal(await page.evaluate(()=>document.activeElement.id),'channels-open');
 }
 
+async function exerciseAssistant(browser,site){
+  const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:1280,height:900}});
+  page.setDefaultTimeout(8000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>r.request().url().startsWith(site+'/')?r.continue():r.abort());
+  await page.goto(site+'/takegrain');
+  const idea=page.locator('#explore-idea');
+  await idea.fill('20-second vertical perfume ad, glass bottle, no text');
+  await page.getByRole('button',{name:'Plan video'}).click();
+  const form=page.locator('.project-preview form');
+  assert.equal(await form.locator('select').inputValue(),'9:16');
+  assert.equal(await form.locator('input[type=number]').inputValue(),'20');
+  await form.locator('input[type=number]').fill('23');
+  await form.locator('textarea').first().fill('A bead of water rolls down the bottle.');
+  await form.locator('[type=submit]').click();
+  const card=page.locator('.project-progress');
+  await card.getByText('A bead of water rolls down the bottle.').waitFor();
+  assert.match(await card.innerText(),/0:23/);
+  const first=card.locator('input').first();
+  await first.check();
+  await card.getByText('1 / 8').waitFor();
+  await card.getByText('Edit shot').first().click();
+  await card.locator('textarea').fill('Light travels over the glass.');
+  await card.getByText('Save shot').click();
+  await card.getByText('Light travels over the glass.').waitFor();
+  await page.reload();
+  await card.getByText('Light travels over the glass.').waitFor();
+  assert.ok(await first.isChecked());
+  await page.setViewportSize({width:375,height:812});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log('PASS assistant, storyboard revisions and saved progress');
+}
+
 async function exerciseImport(browser,site){
   const p=await browser.newPage({reducedMotion:'reduce',viewport:{width:1440,height:900}});
   p.setDefaultTimeout(5500);
@@ -617,6 +675,7 @@ try {
   await exerciseMotion(browser,site+'/takegrain');
   await exercisePinnedStrip(browser,site+'/takegrain');
   await exerciseImport(browser,site);
+  await exerciseAssistant(browser,site);
   assert.deepEqual(errors,[]);
   console.log('PASS desktop UI and interactions');
 } finally {

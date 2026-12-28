@@ -38,6 +38,10 @@ export: []
 
 ## PH-UI-001 · Điều hướng và khả năng đọc
 
+**Live** · Khám phá dùng chung ô ý tưởng cho Tìm phong cách và Lập kế hoạch. Người dùng xem lý do chọn thẻ, sửa phân cảnh và thông số trước khi tạo dự án. Tổng quan hiển thị số việc hoàn tất, việc tiếp theo, từng cảnh và nút sao chép yêu cầu cho AI. Thay đổi được lưu trong kho cục bộ. Kiểm tra bằng `tools/check-ui.mjs`.
+
+**Live** · Khám phá có mục Bắt đầu cùng AI. Nội dung sao chép dùng ý tưởng đang nhập hoặc ví dụ nước hoa khi bỏ trống. Nếu trình duyệt chặn sao chép, chọn sẵn văn bản. Thử ý tưởng mẫu mở Phong cách. Kiểm tra bằng `tools/check-ui.mjs`. Bộ gợi ý PH-DATA-002 hiểu thời lượng có gạch nối trong ví dụ tiếng Anh, kiểm tra bằng `test/first-run.test.mjs`.
+
 Tất cả video nhận một MP4 qua kéo thả hoặc nút Chọn video. Hiện thông số khi nhập thành công và mở bước chọn kênh, soạn bài với tên dự án. Đóng lại vẫn giữ dự án. Tệp trùng cho phép mở dự án hoặc lên lịch thủ công. Bản nháp đã lưu hiện trong Tổng quan và trên Lịch đăng, có nút quay lại video.
 
 Tên studio hiển thị ngay dưới TakeGrain để phân biệt chế độ chạy. Thanh bên có hai nhóm. **Library** để tra cứu. **Your videos** gồm All videos, Schedule, [Channels](channels.md) và Performance. Trên điện thoại, thanh bên thu gọn sẵn, chỉ còn tên trang đang mở và nút Filters, để kết quả hiện ngay bên dưới. Chọn một trang thì menu tự gập lại. Nút ghi “on” khi có lựa chọn. Khi nhóm chỉ có hai dự án mẫu hoặc một trong hai, ảnh bìa lớn và nút Explore styles dẫn thẳng tới thư viện. Các nhóm sản xuất vẫn dùng lưới nhiều cột. Thống kê hiển thị bốn chỉ số riêng, chuyển thành hai cột khi không đủ chiều rộng. Lịch mới trống khi chưa có bài.

@@ -9,6 +9,7 @@ import {syncStyles} from './tools/style-sources.mjs';
 import {catalog} from './tools/catalog.mjs';
 import {audit,techniquePrompts} from './tools/resource-quality.mjs';
 import {duplicates} from './tools/data-audit.mjs';
+import {planProject,createProject,readPlan,updatePlan} from './tools/project-assistant.mjs';
 import {channels} from './tools/channels.mjs';
 import {runCli} from './tooling/production-house/cli.mjs';
 
@@ -20,7 +21,7 @@ function run(file,flags) {
 }
 try {
   switch(action){
-    case 'help': case '--help': console.log('TakeGrain · README.md · docs/AI.md\nopen | doctor [--check] | init [--empty] | use <absolute folder> | list --summary | new <slug> <title> | sources status|enable|sync|disable | style list|suggest|recipe|show|mix|learn | resources audit | find <text> [--with-prompt] [--min-level 1-5] [--offset n] [--limit n] | duplicates [--deep] | channels overview|example|review|list|profile|draft|import|track|sync|cancel|approve|schedule|reconcile | guide | serve');break;
+    case 'help': case '--help': console.log('TakeGrain · README.md · docs/AI.md\nopen [--no-browser] | doctor [--check] | init [--empty] | use <absolute folder> | list --summary | project plan|create|show|step|revise | new <slug> <title> | sources status|enable|sync|disable | style list|suggest|recipe|show|mix|learn | resources audit | find <text> [--with-prompt] [--min-level 1-5] [--offset n] [--limit n] | duplicates [--deep] | channels overview|example|review|list|profile|draft|import|track|sync|cancel|approve|schedule|reconcile | guide | serve');break;
     case 'guide': console.log(fs.readFileSync(path.join(APP,'docs',args[0]==='channels'?'COMMUNICATIONS.md':'AI.md'),'utf8'));break;
     case 'init': {
       if(args.length && (args.length!==1 || args[0]!=='--empty')) throw Error('init [--empty]');
@@ -49,11 +50,37 @@ try {
       print({
         app:APP,data:root??profile().root,mode:root&&trusted(root)?'connected-studio':'local',
         state:root?'ready':'uninitialized',node:process.versions.node,tools,
-        preview:{missingPackages,requiresDesktopChrome:true},
+        preview:{optional:true,missingPackages,requiresDesktopChrome:true},
+        sampleProjects:root?['pop','bloom'].filter(id=>fs.existsSync(path.join(root,'projects','demo',id,'video.json'))):null,
+        web:{open:'npm start',addressOnly:'node ph.mjs open --no-browser',routes:{
+          videos:'#catalog',resources:'#library=knowledge',styles:'#library=knowledge&scope=styles',schedule:'#library=schedule'
+        }},
         library:root?catalog(root,learned).items.length:null,learned:learned?.length??null,
-        next:root?['node ph.mjs list --summary']:['node ph.mjs init','node ph.mjs init --empty'],
+        next:root?['node ph.mjs list --summary','npm start']:['node ph.mjs init','node ph.mjs init --empty'],
         guide:'docs/AI.md',channels:'docs/COMMUNICATIONS.md'
       });break;
+    }
+    case 'project': {
+      const [op,slug,rev,step,...rest]=args;
+      const root=workspace({initialize:false});
+      if(!root)throw Error('Run node ph.mjs init first.');
+      if(op==='create' && slug==='--json' && args.length===2){
+        if(process.stdin.isTTY)throw Error('Pipe a JSON plan to standard input.');
+        const chunks=[];let bytes=0;
+        for await(const chunk of process.stdin){
+          if((bytes+=chunk.length)>256*1024)throw Error('Plan too large.');
+          chunks.push(chunk);
+        }
+        const {idea,title,language,fingerprint,outputSeconds,outputRatio,scenes}=JSON.parse(Buffer.concat(chunks).toString());
+        if(!Array.isArray(scenes)||!fingerprint)throw Error('Use the fingerprint from project plan and include scenes.');
+        print(await createProject(root,{idea,title,language,fingerprint,outputSeconds,outputRatio},scenes));
+      } else if(['plan','create'].includes(op)&&args.length===2){
+        print(await (op==='plan'?planProject:createProject)(root,{idea:slug}));
+      } else if(op==='show' && args.length===2)print(readPlan(root,slug));
+      else if(rest.length===1 && (op==='revise'||(op==='step'&&['done','open'].includes(rest[0])))){
+        print(updatePlan(root,{slug,revision:Number(rev),step,...(op==='revise'?{action:rest[0]}:{done:rest[0]==='done'})}));
+      } else throw Error('project plan|create "<idea>" | show <slug> | step <slug> <revision> <task> done|open | revise <slug> <revision> <shot> "<action>"');
+      break;
     }
     case 'new': print(createDraft(workspace(),args[0]??'',args.slice(1).join(' ')));break;
     case 'sources': {
@@ -75,6 +102,6 @@ try {
     case 'open':run('tooling/production-house/open.mjs',args);break;
     case 'channels':print(await channels(workspace(),args));break;
     case 'duplicates':print(await duplicates(workspace(),{deep:args.includes('--deep'),maxBytes:args.includes('--all-bytes')?Infinity:2e9}));break;
-    default: process.exitCode=await runCli({argv:[action,...args],workspaceRoot:workspace()});
+    default: process.exitCode=await runCli({argv:[action,...args]});
   }
 } catch (e) { console.error(JSON.stringify({error:e.message}));process.exitCode=1; }

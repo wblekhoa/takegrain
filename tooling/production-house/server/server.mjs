@@ -2,6 +2,7 @@ import {startAutoSync,stylePoster} from '../../../tools/style-sources.mjs';
 import { cachedCover, cachedRepos } from './repo-covers.mjs';
 import { artworkKeys, thumbnailArt } from './thumbnail-art.mjs';
 import {social,postingRules} from '../../../tools/social.mjs';
+import {planProject,createProject,readPlan,updatePlan} from '../../../tools/project-assistant.mjs';
 import {importVideo,maxVideoBytes} from '../../../tools/video-import.mjs';
 import {calendarSocial} from '../../../tools/social-projection.mjs';
 import {APP,identity,toolRoot,trusted} from '../../../workspace.mjs';
@@ -71,6 +72,7 @@ const staticRoutes = new Map([
   ["/production-house/guides/video-needs.json", { path: "shared/video/needs.json", contentType: "application/json; charset=utf-8" }],
   ...['i18n','vi','vi-shell','vi-labels','vi-library','vi-sound','vi-app','vi-schedule','vi-feedback','vi-content','sound-player'].map(name => [`/production-house/assets/${name}.mjs`, { path: `tooling/production-house/projector/${name}.mjs`, contentType: "text/javascript; charset=utf-8" }]),
   ["/production-house/assets/style-intent.mjs", { path: "tooling/production-house/projector/style-intent.mjs", contentType: "text/javascript; charset=utf-8" }],
+  ["/production-house/assets/project-assistant.mjs", { path: "tooling/production-house/projector/project-assistant.mjs", contentType: "text/javascript; charset=utf-8" }],
   ["/production-house/assets/brief-recipe.mjs", { path: "tooling/production-house/projector/brief-recipe.mjs", contentType: "text/javascript; charset=utf-8" }],
   ["/production-house/assets/style-mix.mjs", { path: "tooling/production-house/projector/style-mix.mjs", contentType: "text/javascript; charset=utf-8" }],
   ["/production-house/assets/knowledge-library.mjs", { path: "tooling/production-house/projector/knowledge-library.mjs", contentType: "text/javascript; charset=utf-8" }],
@@ -471,6 +473,32 @@ export function createProductionHouseServer({
           refuse(code==='invalid_mp4'?422:code==='project_conflict'?409:500,code);
         }
       } finally {importing=false;}
+      return;
+    }
+    if (request.url === '/__production-house/project') {
+      const fail=(status,code)=>sendJson(response,method,status,{code});
+      if(method!=='POST'||!requestedWorkspace||request.headers.origin!=='http://'+ownHost||
+        request.headers['x-ph-review-token']!==reviewToken||request.headers['content-type']!=='application/json')
+        return fail(403,'review_session_required');
+      try {
+        const chunks=[];let size=0;
+        for await(const chunk of request){
+          if((size+=chunk.length)>32768)return fail(413,'payload_too_large');
+          chunks.push(chunk);
+        }
+        const input=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        let result;
+        if(input.op==='plan')result=await planProject(realWorkspaceRoot,input);
+        else if(input.op==='create' && typeof input.fingerprint==='string'){
+          result=await createProject(realWorkspaceRoot,input);
+          refreshCatalog();
+        } else if(input.op==='update')result=updatePlan(realWorkspaceRoot,input);
+        else return fail(400,'invalid_plan');
+        sendJson(response,method,200,result);
+      } catch(error){
+        if(error.message==='stale_plan'||error.code==='EEXIST')return fail(409,'stale_plan');
+        fail(422,error.message==='invalid_duration'?'invalid_duration':'invalid_plan');
+      }
       return;
     }
     if (request.url === '/__production-house/channels') {
@@ -1161,13 +1189,18 @@ export function createProductionHouseServer({
           const at = new Date(timestampFrom(now));
           let status = null; try { status = videoStatus(readVideoFacts(realWorkspaceRoot, currentProduction(key), at), at); } catch { /* the page falls back to the declared status */ }
           const ownerPath=currentProduction(key).ownerPath;
+          let productionPlan;
+          if(/^projects\/local\/film-[a-f0-9]{16}$/.test(ownerPath)){
+            try {productionPlan=readPlan(realWorkspaceRoot,ownerPath.split('/').pop());}
+            catch {productionPlan=null;}
+          }
           let linkedPosts=[];
           if(ownerPath.startsWith('projects/local/')){
             try {
               linkedPosts=calendarSocial(realWorkspaceRoot,[{key,ownerPath}]).flatMap(x=>x.publishing.posts.filter(p=>p.videoKey===key));
             } catch {linkedPosts=null;}
           }
-          sendJson(response, method, 200, { workspace, linkedPosts, videoStatus: status, events: store.events, eventStore: { rejected: store.rejected, total: store.total, truncated: store.truncated },
+          sendJson(response, method, 200, { workspace, productionPlan, linkedPosts, videoStatus: status, events: store.events, eventStore: { rejected: store.rejected, total: store.total, truncated: store.truncated },
             audit: projectAuditState({ recipe: workspace.recipe, eventStore: store }),
             decisionInbox: projectDecisionInbox({ items: workspace.items, eventStore: store }), refreshedAt: timestampFrom(now) }); return;
         }

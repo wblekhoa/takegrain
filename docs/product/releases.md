@@ -12,6 +12,14 @@ export: []
 
 # Lịch sử phiên bản
 
+## 2026-12-28 · AI Project Assistant, bản cục bộ
+
+PH-DATA-003 và PH-UI-001 thêm phác thảo từ ý tưởng, tạo dự án, theo dõi và chỉnh từng cảnh trên web hoặc qua trợ lý dùng CLI.
+
+## 2026-12-28 · Bắt đầu với AI, bản cục bộ
+
+PH-UI-001 thêm yêu cầu mẫu trong Khám phá. PH-DATA-001 hướng dẫn mở đúng trang và bảo vệ lựa chọn kho khi gõ nhầm lệnh. PH-DATA-002 đọc đúng thời lượng của brief mẫu tiếng Anh.
+
 ## 2026-12-28 · Nhập MP4 trên web, bản cục bộ
 
 PH-UI-001, PH-DATA-001 và PH-COM-001 hỗ trợ kéo thả video, tạo dự án nháp, tránh nhập trùng và mở lại video từ lịch. Kiểm tra bằng `test/social.test.mjs` và `tools/check-ui.mjs`.

@@ -301,6 +301,11 @@ test('PH-DATA-002 local brief recipes explain real cards, respect exclusions and
   assert.equal(perfume.status,'suggested');
   assert.equal(perfume.constraints.seconds,20);
   assert.ok(perfume.constraints.portrait);
+  const example=await plan('20-second vertical perfume ad, glass bottle, no text');
+  assert.equal(example.constraints.seconds,20);
+  assert.ok(example.constraints.portrait && example.constraints.noText);
+  assert.equal(keys(example)[0],'style:glass-product');
+  assert.equal((await plan('2-minute perfume ad')).constraints.seconds,120);
   assert.equal(keys(perfume)[0],'style:glass-product');
   assert.ok(keys(perfume).includes('technique:motion-3d-camera-orbit'));
   assert.ok(!perfume.ingredients.some(i=>i.role==='Chữ'));
