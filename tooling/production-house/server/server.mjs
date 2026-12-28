@@ -2,8 +2,10 @@ import {startAutoSync,stylePoster} from '../../../tools/style-sources.mjs';
 import { cachedCover, cachedRepos } from './repo-covers.mjs';
 import { artworkKeys, thumbnailArt } from './thumbnail-art.mjs';
 import {social,postingRules} from '../../../tools/social.mjs';
+import {importVideo,maxVideoBytes} from '../../../tools/video-import.mjs';
 import {calendarSocial} from '../../../tools/social-projection.mjs';
 import {APP,identity,toolRoot,trusted} from '../../../workspace.mjs';
+import {audit as resourceAudit,techniquePrompts} from '../../../tools/resource-quality.mjs';
 import {catalog as loadKnowledge} from '../../../tools/catalog.mjs';
 import {learnStyle, readLearned} from '../../video/learn-style.mjs';
 import { loadAnalytics } from '../workspace/analytics.mjs';
@@ -69,6 +71,7 @@ const staticRoutes = new Map([
   ["/production-house/guides/video-needs.json", { path: "shared/video/needs.json", contentType: "application/json; charset=utf-8" }],
   ...['i18n','vi','vi-shell','vi-labels','vi-library','vi-sound','vi-app','vi-schedule','vi-feedback','vi-content','sound-player'].map(name => [`/production-house/assets/${name}.mjs`, { path: `tooling/production-house/projector/${name}.mjs`, contentType: "text/javascript; charset=utf-8" }]),
   ["/production-house/assets/style-intent.mjs", { path: "tooling/production-house/projector/style-intent.mjs", contentType: "text/javascript; charset=utf-8" }],
+  ["/production-house/assets/brief-recipe.mjs", { path: "tooling/production-house/projector/brief-recipe.mjs", contentType: "text/javascript; charset=utf-8" }],
   ["/production-house/assets/style-mix.mjs", { path: "tooling/production-house/projector/style-mix.mjs", contentType: "text/javascript; charset=utf-8" }],
   ["/production-house/assets/knowledge-library.mjs", { path: "tooling/production-house/projector/knowledge-library.mjs", contentType: "text/javascript; charset=utf-8" }],
   ["/production-house/guides/showcase.json", { path: "shared/showcase/library.json", contentType: "application/json; charset=utf-8" }],
@@ -287,7 +290,7 @@ function send(response, method, status, body, contentType) {
   response.writeHead(status, {
     "cache-control": "no-store",
     "content-length": bytes.byteLength,
-    "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'" + (contentType.startsWith('text/html') ? " https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://platform.twitter.com;" : ";") + " media-src 'self'" + (contentType.startsWith('text/html') ? ' https://media.prompt-motion.com' : '') + "; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+    "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'" + (contentType.startsWith('text/html') ? " https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://platform.twitter.com;" : ";") + " media-src 'self'" + (contentType.startsWith('text/html') ? ' blob: https://media.prompt-motion.com' : '') + "; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
     "content-type": contentType,
     "referrer-policy": "no-referrer",
     "x-content-type-options": "nosniff",
@@ -371,6 +374,12 @@ export function createProductionHouseServer({
   let generatedAt = timestampFrom(now);
   let catalog = catalogBuilder({ workspaceRoot: realWorkspaceRoot, generatedAt });
   let index = buildCatalogIndex({ catalog, keyForProductionId: catalogKeyForProductionId });
+  function refreshCatalog(){
+    const nextTime = timestampFrom(now);
+    const nextCatalog = catalogBuilder({ workspaceRoot: realWorkspaceRoot, generatedAt: nextTime });
+    const nextIndex = buildCatalogIndex({ catalog: nextCatalog, keyForProductionId: catalogKeyForProductionId });
+    generatedAt = nextTime; catalog = nextCatalog; index = nextIndex;
+  }
   let brandIcons = null; // platform logos from WAVE, read on first use
   const getBrandIcons = () => { if (!brandIcons) { try { brandIcons = brandIconLoader(); } catch { brandIcons = new Map(); } } return brandIcons; };
   let waveColors; // WAVE colour tokens (one stylesheet), read on first use; null when WAVE is unavailable
@@ -425,6 +434,7 @@ export function createProductionHouseServer({
     return { event: createRunEvent({ workspaceRoot: realWorkspaceRoot, workspace, principal: 'human-review', kind: body.kind, run, bindings, note, eventId: body.eventId }) };
   }
 
+  let importing=false;
   const handler = async (request, response) => {
     const method = request.method ?? "GET";
     // PH-DATA-001. A page on another name that resolves to this machine must not read the workspace (DNS rebinding).
@@ -439,6 +449,29 @@ export function createProductionHouseServer({
     const requestedWorkspace=request.headers['x-ph-workspace'];
     if (requestedWorkspace && requestedWorkspace!==identity(realWorkspaceRoot)) {
       sendJson(response,method,409,{code:'workspace_changed'}); return;
+    }
+    // PH-DATA-001. Same-origin, session-bound streamed bytes. No path or command from the client.
+    if(request.url==='/__production-house/import-video'){
+      const refuse=(status,code)=>sendJson(response,method,status,{code});
+      if(method!=='POST'||!requestedWorkspace||request.headers.origin!=='http://'+ownHost||
+        request.headers['x-ph-review-token']!==reviewToken) return refuse(403,'review_session_required');
+      if(request.headers['content-type']!=='video/mp4') return refuse(415,'invalid_mp4');
+      const size=Number(request.headers['content-length']);
+      if(!Number.isSafeInteger(size)||size<16||size>maxVideoBytes) return refuse(413,'invalid_size');
+      if(importing) return refuse(409,'import_busy');
+      importing=true;
+      try {
+        const name=decodeURIComponent(request.headers['x-video-name']||'video.mp4');
+        const result=await importVideo(realWorkspaceRoot,request,name,size);
+        refreshCatalog();
+        sendJson(response,method,200,result);
+      } catch(error) {
+        if(!response.destroyed) {
+          const code=error.message==='invalid_mp4'?'invalid_mp4':error.message==='project_conflict'?'project_conflict':'import_failed';
+          refuse(code==='invalid_mp4'?422:code==='project_conflict'?409:500,code);
+        }
+      } finally {importing=false;}
+      return;
     }
     if (request.url === '/__production-house/channels') {
       const host='127.0.0.1:'+request.socket.localPort;
@@ -749,7 +782,11 @@ export function createProductionHouseServer({
           return;
         }
         if (staticRoute.path === 'shared/video/knowledge.json') {
-          sendJson(response,method,200,loadKnowledge(realWorkspaceRoot,readLearned(realWorkspaceRoot)));
+          const knowledge=loadKnowledge(realWorkspaceRoot,readLearned(realWorkspaceRoot));
+          if(url.searchParams.get('quality')==='1') {
+            knowledge.quality=resourceAudit(knowledge,realWorkspaceRoot,techniquePrompts(realWorkspaceRoot));
+          }
+          sendJson(response,method,200,knowledge);
           return;
         }
         const content=staticRoute.contentType.startsWith('text/html')
@@ -1123,7 +1160,14 @@ export function createProductionHouseServer({
           // request, outside the workspace model and its inputHash.
           const at = new Date(timestampFrom(now));
           let status = null; try { status = videoStatus(readVideoFacts(realWorkspaceRoot, currentProduction(key), at), at); } catch { /* the page falls back to the declared status */ }
-          sendJson(response, method, 200, { workspace, videoStatus: status, events: store.events, eventStore: { rejected: store.rejected, total: store.total, truncated: store.truncated },
+          const ownerPath=currentProduction(key).ownerPath;
+          let linkedPosts=[];
+          if(ownerPath.startsWith('projects/local/')){
+            try {
+              linkedPosts=calendarSocial(realWorkspaceRoot,[{key,ownerPath}]).flatMap(x=>x.publishing.posts.filter(p=>p.videoKey===key));
+            } catch {linkedPosts=null;}
+          }
+          sendJson(response, method, 200, { workspace, linkedPosts, videoStatus: status, events: store.events, eventStore: { rejected: store.rejected, total: store.total, truncated: store.truncated },
             audit: projectAuditState({ recipe: workspace.recipe, eventStore: store }),
             decisionInbox: projectDecisionInbox({ items: workspace.items, eventStore: store }), refreshedAt: timestampFrom(now) }); return;
         }
@@ -1161,10 +1205,7 @@ export function createProductionHouseServer({
 
     if (url.pathname === "/__production-house/catalog") {
       if (url.searchParams.get('refresh') === '1') {
-        const nextTime = timestampFrom(now);
-        const nextCatalog = catalogBuilder({ workspaceRoot: realWorkspaceRoot, generatedAt: nextTime });
-        const nextIndex = buildCatalogIndex({ catalog: nextCatalog, keyForProductionId: catalogKeyForProductionId });
-        generatedAt = nextTime; catalog = nextCatalog; index = nextIndex;
+        refreshCatalog();
       }
       sendJson(response, method, 200, index.catalog);
       return;

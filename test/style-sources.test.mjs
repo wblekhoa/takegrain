@@ -155,13 +155,15 @@ test('Registry references must be public and included in the same Git tree',asyn
   snapshot(dir,'snapcn',[{key:'invalid',file:'../local'}]);
   assert.equal(mergeStyles(data(),dir).items.length,0);
 });
-test('New entries cannot displace a full local library',()=>{
+test('PH-DATA-002 feed additions preserve local items beyond 5000',()=>{
   const dir=temp();
   snapshot(dir,'earshot',[{key:'new'}]);
   const d={...data(),items:Array.from({length:5000},(_,id)=>({id:String(id),title:'Item '+id}))};
   mergeStyles(d,dir);
-  assert.equal(d.items.length,5000);
-  assert.equal(d.feedStats[0].overLimit,1);
+  assert.equal(d.items.length,5001);
+  assert.equal(d.items[4999].id,"4999");
+  assert.equal(d.items[5000].id,"earshot-new");
+  assert.equal(d.feedStats[0].overLimit,0);
 });
 
 test('Named tag searches include original prompts and mixes quote their content only once',()=>{
@@ -176,4 +178,32 @@ test('Named tag searches include original prompts and mixes quote their content 
   assert.ok(text.includes('> Float the camera above a table.\n> Hold.'));
   const custom=composePrompt([{it,role:'Camera',note:'Close up.'}],'Demo');
   assert.ok(custom.text.includes('Close up.')&&!custom.text.includes(it.summary));
+});
+
+test('PH-DATA-002 both source types remain searchable and validated after 10000 cards',async()=>{
+  const {validateKnowledge}=await import('../tooling/production-house/projector/knowledge-library.mjs');
+  const dir=temp();
+  await refreshSource(mg,dir,fixture(mgFiles([film])).fetch);
+  snapshot(dir,'earshot',[{key:'sentinel'}]);
+  const d={...data(),schemaVersion:1,jobs:{styles:[{id:'graphics',label:'Graphics'},{id:'graphic',label:'Graphic'}]},
+    items:Array.from({length:10000},(_,i)=>({id:'t'+i,kind:'technique',title:'Item '+i,tags:[],needs:[],open:[]}))};
+  mergeStyles(d,dir);
+  assert.deepEqual(d.items.slice(-2).map(i=>i.id),['mg-ink','earshot-sentinel']);
+  assert.equal(searchKnowledge(validateKnowledge(d),'sentinel')[0].id,'earshot-sentinel');
+  d.items.at(-1).open=[null];
+  assert.throws(()=>validateKnowledge(d),/Invalid links/);
+});
+
+test('PH-DATA-002 flag equivalent names and exact prompts separately without leaking their text',async()=>{
+  const {audit}=await import('../tools/resource-quality.mjs');
+  const items=[
+    {kind:'move',id:'one',title:'Lens Flare',promptText:'Test\nbody'},
+    {kind:'move',id:'two',title:'Lens-flare',promptText:'Test  body'},
+    {kind:'sfx',id:'three',title:'Lens Flare',summary:'sound'}
+  ];
+  const result=audit({items},temp(),new Map());
+  assert.deepEqual(result.review.map(g=>g.reason),['title','prompt']);
+  assert.ok(result.review.every(g=>g.keys.length===2));
+  assert.ok(!JSON.stringify(result).includes('body'));
+  assert.equal(items.length,3);
 });

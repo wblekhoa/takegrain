@@ -4,13 +4,25 @@ type: releases
 product: production-house
 title: "Lịch sử phiên bản"
 status: active
-updated: 2026-12-24
+updated: 2026-12-28
 summary: "Khởi tạo ứng dụng độc lập với hai mẫu và quản lý kênh."
 tags: [area/video, area/publish]
 export: []
 ---
 
 # Lịch sử phiên bản
+
+## 2026-12-28 · Nhập MP4 trên web, bản cục bộ
+
+PH-UI-001, PH-DATA-001 và PH-COM-001 hỗ trợ kéo thả video, tạo dự án nháp, tránh nhập trùng và mở lại video từ lịch. Kiểm tra bằng `test/social.test.mjs` và `tools/check-ui.mjs`.
+
+## 2026-12-28 · Công thức theo brief, bản cục bộ
+
+PH-DATA-002 · Đề xuất công thức có giải thích trong CLI và Phong cách. Bổ sung hướng dẫn cho AI, quản lý MP4 và xem lịch trên web local.
+
+## 2026-12-28 · Bản cục bộ, chưa phát hành
+
+PH-DATA-002 · Bỏ trần tổng 5.000 mục, bổ sung báo cáo nghi trùng, năm mức bằng chứng và bảng Chất lượng tài nguyên trong Kho có gì. Bổ sung 100 bài kỹ thuật sau 17 bài đầu tiên và 50 bài phong cách ngoại tuyến. Xem [cách tra cứu](ux/workspace.md).
 
 ## 2026-12-24 · Prompt cụ thể hơn
 

@@ -1,4 +1,6 @@
 import {workspace,toolRoot} from '../../workspace.mjs';
+import {assess,techniquePrompts} from '../../tools/resource-quality.mjs';
+import {briefRecipe} from '../production-house/projector/brief-recipe.mjs';
 import {catalog} from '../../tools/catalog.mjs';
 // Local snapshots are outside shared/video. Only an explicit positive rating creates one.
 import fs from 'node:fs';
@@ -139,15 +141,30 @@ export async function styleCommand(root,[action='list',...args]) {
       .map(i=>({key:key(i),title:i.title,source:i.sourceLabel}));
   }
   if (action==='list') return items.filter(i=>i.sample).map(i=>({key:key(i),title:i.title,format:i.sample.format}));
+  if (action==='recipe') {
+    const brief=args.join(' ').trim();
+    const language=/[ăâđêôơưà-ỹ]/iu.test(brief)?'vi':'en';
+    const {rows,...plan}=briefRecipe(items,brief,{language});
+    if(!rows.length) return {...plan,ingredients:[]};
+    const prompts=techniquePrompts(root);
+    const ingredients=rows.map(({it,role,why})=>({key:key(it),title:it.title,role,why,quality:assess(it,root,prompts)}));
+    const prepared=rows.map(row=>row.it.kind==='technique' && !row.it.promptText && prompts.has(row.it.id)
+      ? {...row,it:{...row.it,promptText:prompts.get(row.it.id),sourceLabel:'EditAtlas'}} : row);
+    return {...plan,ingredients,...composePrompt(prepared,brief)};
+  }
   if (action==='suggest') {
+    const prompts=techniquePrompts(root);
     const brief = args.join(' '), found = directions(items,brief,5);
-    const row = ({it,role,match,note,why})=>({key:key(it),title:it.title,role,match,note,...(it.vi?{about:it.vi}:{}),...(why?.length?{why}:{})});
+    const row = ({it,role,match,note,why})=>({key:key(it),title:it.title,role,match,note,quality:assess(it,root,prompts),...(it.vi?{about:it.vi}:{}),...(why?.length?{why}:{})});
     if (found.length || !brief.trim()) return found.map(row);
     // No match is an answer. The starting points below are the same for every brief and say so.
     const reason = 'No card fits this description yet. These are general starting points. Try adding a material, a movement or the mood you want.';
     return directions(items,'',3).map(r=>({...row(r),match:null,reason}));
   }
-  if (action==='show') return lookup(args[0]);
+  if (action==='show') {
+    const it=lookup(args[0]),prompts=techniquePrompts(root),quality=assess(it,root,prompts);
+    return {...it,quality,...(quality.prompt==='local'?{promptText:prompts.get(it.id)}:{})};
+  }
   if (action==='mix' && args.length>=2) {
     const [idea,...refs] = args;
     const rows = refs.map(ref=>{
@@ -158,7 +175,7 @@ export async function styleCommand(root,[action='list',...args]) {
     if (!validIngredients(ingredients)) throw Error('Check the card IDs and roles. '+roles.map(r=>dataText(r)).join(', '));
     return {ingredients,...composePrompt(rows,idea)};
   }
-  throw Error('list | show <key> | suggest <brief> | mix <brief> <key>[=role] … | learn <path> --good [--keep <note>]');
+  throw Error('list | show <key> | recipe <brief> | suggest <brief> | mix <brief> <key>[=role] … | learn <path> --good [--keep <note>]');
 }
 if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   try { console.log(JSON.stringify(await styleCommand(workspace(),process.argv.slice(2)),null,2)); }

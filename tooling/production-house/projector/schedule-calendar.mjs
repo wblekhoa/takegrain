@@ -261,7 +261,7 @@ export function createPostDetail({ document, clipboard = globalThis.navigator?.c
     } else block.append(el('p', t('This post has no caption in the plan yet.'), 'ph-empty'));
     body.append(block, feedback);
     const foot = el('div', undefined, 'schedule-detail-foot');
-    if (!p.social && onOpenVideo) foot.append(action(t('Open video in TakeGrain'), 'video', () => onOpenVideo(p.key), 'ghost'));
+    if ((!p.social || p.videoKey) && onOpenVideo) foot.append(action(t('Open video in TakeGrain'), 'video', () => onOpenVideo(p.videoKey || p.key), 'ghost'));
     if (p.url && /^https:\/\//.test(p.url)) {
       const link = el('a', t('Open post'), 'schedule-detail-action'); link.dataset.variant = 'ghost'; link.href = p.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.referrerPolicy = 'no-referrer';
       link.append(uiIcon('external')); foot.append(link);

@@ -62,6 +62,7 @@ test('PH-DATA-002 a rated demo remains one recipe, resolvable by either ID',asyn
   assert.equal((await styleCommand(root,[...args,'--good'])).created,false);
   assert.equal((await styleCommand(root,['list'])).length,2);
   const rated=await styleCommand(root,['show',saved.id]);
+  assert.equal(rated.quality.level,5);
   assert.equal(rated.sample.keep,'my note');
   assert.equal(rated.sample.ingredients.length,5);
   assert.deepEqual(rated,await styleCommand(root,['show','BLOOM.']));

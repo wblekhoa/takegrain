@@ -70,6 +70,14 @@ function draft(root,state,c,input,now){
   }
   const p={id:before?.id||randomUUID(),channel:c.id,title:text(input.title),topic:text(input.topic),caption:text(input.caption,5000),
     surface:key(input.surface||'feed'),at:iso(input.at),media,status:'draft'};
+  // PH-COM-001. Keep the private project reference separate from public provider media.
+  const project=input.videoProject??before?.videoProject;
+  if(project){
+    if(typeof project!=='string'||!/^projects\/local\/[a-z][a-z0-9-]{1,62}$/.test(project))throw Error('Invalid video project.');
+    const file=path.join(root,project,'video.json');
+    if(!fs.existsSync(file)||fs.realpathSync(file)!==path.join(fs.realpathSync(root),project,'video.json')||!fs.statSync(file).isFile())throw Error('Video project unavailable.');
+    p.videoProject=project;
+  }
   if(c.provider==='buffer'&&(!['linkedin','threads','facebook'].includes(c.platform)||p.surface!=='feed'))throw Error('Buffer hiện hỗ trợ feed LinkedIn, Facebook và Threads.');
   validateSlot(root,state,c,p,now);
   if(before)state.posts[state.posts.indexOf(before)]=p;
@@ -188,6 +196,7 @@ export async function social(root,input,{now=new Date().toISOString(),api=provid
     });
   }
   if(action==='schedule'&&p.status==='approved'&&c.provider==='buffer'&&input.confirm===p.id){
+    if(p.videoProject&&!p.media) throw Error('A linked video needs a public HTTPS video URL for Buffer.');
     const {status,approvedAt,approvedProof,remoteName,...original}=p;
     if(digest([c,{...original,status:'draft'}])!==approvedProof||await api.checkChannel(c)!==remoteName)throw Error('Cần duyệt lại đúng kênh và nội dung.');
     updateSocial(root,s=>{
@@ -195,7 +204,8 @@ export async function social(root,input,{now=new Date().toISOString(),api=provid
       validateSlot(root,s,c,v,now);
       Object.assign(v,{status:'pending',attemptedAt:now});
     });
-    const remoteId=key(await api.createBuffer(c,p));
+    const {videoProject,...publicPost}=p;
+    const remoteId=key(await api.createBuffer(c,publicPost));
     const sent=updateSocial(root,s=>{
       const v=s.posts.find(x=>x.id===p.id);
       if(v.status!=='pending'||s.posts.some(x=>x.channel===channel&&x.remoteId===remoteId))throw Error('Cần đối chiếu mã bài.');

@@ -108,17 +108,21 @@ export function commandFor(root,argv) {
   return [process.execPath,path.join(APP,argv[1]),...argv.slice(2)];
 }
 // The recipe a new draft declares, when the audit contract in use can check it. A studio keeps its own contract.
-function draftRecipe(root) {
+export function draftRecipe(root) {
   try { return json(path.join(toolRoot(root),'shared/video/audit-contract.json')).recipes['short-film'] ? {productionRecipe:'short-film'} : {}; }
   catch { return {}; }
 }
-export function createDraft(root,slug,title) {
-  if (!/^[a-z][a-z0-9-]{1,62}$/.test(slug)||!title?.trim() || title.length>180) throw Error('new <slug> <title> e.g. new morning "Morning coffee"');
+export function localProjects(root){
   const parent=path.join(root,'projects','local');
   for (const dir of [path.dirname(parent),parent]) {
     if (!fs.existsSync(dir)) fs.mkdirSync(dir);
     if (!fs.lstatSync(dir).isDirectory()) throw Error('Invalid project directory');
   }
+  return parent;
+}
+export function createDraft(root,slug,title) {
+  if (!/^[a-z][a-z0-9-]{1,62}$/.test(slug)||!title?.trim() || title.length>180) throw Error('new <slug> <title> e.g. new morning "Morning coffee"');
+  const parent=localProjects(root);
   const dir=path.join(parent,slug);
   fs.mkdirSync(dir);
   for (const part of ['source','output','footage']) fs.mkdirSync(path.join(dir,part));

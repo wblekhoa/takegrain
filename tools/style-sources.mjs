@@ -207,8 +207,7 @@ export function mergeStyles(data,dir=home,existing=[]) {
       pending.push({item,local,fields:{open,...(row.prompt?{promptText:row.prompt}:{}),meta:[meta,...hints].join(' · '),extra:meta,card,styleSource:source,sourceLabel:label,
         image:'/production-house/source-poster?key='+row.poster}});
     }
-    // A growing feed must not take the existing knowledge viewer over its safety limit.
-    if(data.items.length+pending.filter(p=>!p.local).length>5000) continue;
+    // PH-DATA-002. Bound each untrusted snapshot in snapshotFor, never discard a whole source based on library size.
     for(const {item,local,fields} of pending) {
       Object.assign(item,fields);
       if(!local) { styles.set(item.id,item); data.items.push(item); }
@@ -239,6 +238,7 @@ function mergeFeeds(data,dir,existing) {
   for(const it of data.items) remember(it);
   for(const it of existing) remember(it,it.english);
   const stats=[];
+  const skipped={};
   for(const [source,label] of feedLabels) {
     const snapshot=snapshotFor(source,dir);
     if(!snapshot) continue;
@@ -250,14 +250,16 @@ function mergeFeeds(data,dir,existing) {
     for(const row of snapshot.rows) counts.set(row.file,(counts.get(row.file)??0)+1);
     for(const row of snapshot.rows) {
       const id=source+'-'+row.key, url=base+row.file;
-      if(keys.has(id) || names.has(identity(row,row.name)) || names.has(identity(row,row.key))
-        || (counts.get(row.file)===1 && urls.has(route(url)))
-        || (row.prompt && bodies.has(canonical(row.prompt)))
-        || (row.summary.length>=45 && bodies.has(canonical(row.summary)))) {
+      const reason=keys.has(id)?'id':
+        counts.get(row.file)===1 && urls.has(route(url))?'url':
+        row.prompt && bodies.has(canonical(row.prompt))?'prompt':
+        row.summary.length>=45 && bodies.has(canonical(row.summary))?'summary':
+        names.has(identity(row,row.name)) || names.has(identity(row,row.key))?'name':null;
+      if(reason) {
+        skipped[reason]=(skipped[reason]??0)+1;
         result.duplicates++;
         continue;
       }
-      if(data.items.length>=5000) {result.overLimit++;continue;}
       const meta=label+' · '+row.group;
       const card=[meta,row.detail].filter(Boolean).join('\n');
       const it={kind:row.kind,id,title:row.name,summary:row.summary,job:row.job,meta,...(row.detail?{card}:{}),
@@ -269,7 +271,7 @@ function mergeFeeds(data,dir,existing) {
       result.added++;
     }
   }
-  if(stats.length) data.feedStats=stats;
+  if(stats.length) {data.feedStats=stats;data.skippedByReason=skipped;}
   return data;
 }
 

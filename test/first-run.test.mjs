@@ -148,7 +148,7 @@ test('PH-UI-001 the prompt filter counts the same before and after the prompts a
   const {items}=catalog(workspace(),[]);
   const prompts=new Set(json(path.join(APP,'shared/video/editatlas/techniques.json')).techniques.filter(t=>t.prompt?.trim()).map(t=>t.slug));
   assert.ok(items.filter(it=>it.kind==='technique').length>1000);
-  assert.ok(count(items,false)<100);
+  assert.equal(count(items,false),170); // 117 technique guides, 50 style guides, one original exercise, two films
   assert.equal(count(items,false),count(index(items,prompts),true));
   // A studio with the full snapshot: every technique has a prompt, and says so before it is read.
   const full=Array.from({length:5},(_,i)=>({kind:'technique',id:'t'+i}));
@@ -232,4 +232,91 @@ test('PH-UI-001 the CLI and the page follow the mode of the folder they read',()
   fs.writeFileSync(path.join(root,queue),JSON.stringify(note)+'\n');
   assert.match(asUser(home,'','feedback'),/TakeGrain on this computer/);
   assert.match(asUser(home,page(root)),/<html[^>]* data-studio="local"/);
+});
+
+test('PH-DATA-002 offline quality, specific prompts and paging agree with the AI lookup',()=>{
+  const home=path.join(tmp,'audit-home');
+  fs.mkdirSync(home);
+  const run=(...args)=>JSON.parse(asUser(home,'',...args));
+  run('init');
+  const report=run('resources','audit');
+  assert.equal(Object.values(report.levels).reduce((a,b)=>a+b),report.total);
+  const ready=run('find','--with-prompt','--kind','technique','--limit','200');
+  assert.equal(ready.length,report.byKind.technique.withPrompt);
+  assert.ok(ready.every(i=>i.promptText && i.quality.prompt));
+  assert.equal(report.levels[4],2);
+  assert.equal(report.levels[5],0);
+  assert.ok(report.byKind.technique.indexOnly>0);
+  const guides=json(path.join(APP,'shared/video/technique-guides.json'));
+  const cards=run('find','--kind','technique','--min-level','2','--limit','200');
+  for(const [id,[vi,en,prompt]] of Object.entries(guides)){
+    const card=cards.find(i=>i.id===id);
+    assert.equal(card.summary,vi);
+    assert.equal(card.en,en);
+    assert.equal(card.promptText,prompt);
+    assert.equal(card.quality.next,'test-prompt');
+  }
+  assert.equal(new Set(Object.values(guides).map(row=>row[2])).size,Object.keys(guides).length);
+  const page=run('find','--kind','technique','--min-level','2','--offset','1','--limit','2');
+  assert.deepEqual(page,cards.slice(1,3));
+  assert.equal(run('style','show','transition-blur-dissolve').quality.level,2);
+  assert.equal(run('style','show','POP.').quality.level,4);
+  assert.ok(run('find','--min-level','4').every(i=>i.quality.preview==='local-film'));
+});
+
+test('PH-DATA-002 offline prompt coverage, unique style guidance and role-aware mixing',async()=>{
+  const root=workspace(),{items}=catalog(root,[]);
+  const styles=json(path.join(APP,'shared/video/style-guides.json'));
+  const techniques=json(path.join(APP,'shared/video/technique-guides.json'));
+  assert.equal(Object.keys(techniques).length,117);
+  assert.equal(new Set(Object.values(styles)).size,50);
+  assert.equal(Object.keys(styles).length,50);
+  for(const [id,prompt] of Object.entries(styles)){
+    const matches=items.filter(i=>i.kind==='style' && i.id===id);
+    assert.equal(matches.length,1,id);
+    assert.equal(matches[0].promptText,prompt);
+    assert.ok(prompt.length>=90 && matches[0].vi && matches[0].en,id);
+  }
+  const {text,ingredients}=await styleCommand(root,['mix','Perfume','glass-product','motion-3d-camera-orbit','audio-foley','caption-clean-subtitle']);
+  assert.deepEqual(ingredients.map(i=>i.role),['Chất liệu','Camera','Âm thanh','Chữ']);
+  for(const prompt of [styles['glass-product'],techniques['motion-3d-camera-orbit'][2],techniques['audio-foley'][2],techniques['caption-clean-subtitle'][2]]) {
+    assert.equal(text.split(prompt).length,2);
+  }
+  const server=createProductionHouseServer({workspaceRoot:root,autoSync:false});
+  try {
+    const {port}=await server.listen();
+    const response=await fetch('http://127.0.0.1:'+port+'/production-house/guides/video-knowledge.json?quality=1');
+    const {quality}=await response.json();
+    assert.equal(quality.byKind.technique.withPrompt,118);
+    assert.equal(quality.byKind.style.withPrompt,52);
+    assert.equal(quality.total,items.length);
+  } finally {await server.close();}
+});
+
+test('PH-DATA-002 local brief recipes explain real cards, respect exclusions and handle missing intent',async()=>{
+  const root=workspace();
+  const plan=q=>styleCommand(root,['recipe',q]);
+  const keys=r=>r.ingredients.map(i=>i.key);
+  const perfume=await plan('Quảng cáo nước hoa cao cấp 20 giây, khổ dọc, không chữ');
+  assert.equal(perfume.status,'suggested');
+  assert.equal(perfume.constraints.seconds,20);
+  assert.ok(perfume.constraints.portrait);
+  assert.equal(keys(perfume)[0],'style:glass-product');
+  assert.ok(keys(perfume).includes('technique:motion-3d-camera-orbit'));
+  assert.ok(!perfume.ingredients.some(i=>i.role==='Chữ'));
+  const catalogKeys=new Set(catalog(root,[]).items.map(i=>i.kind+':'+i.id));
+  for(const [q,style] of [['a cozy coffee shop','watercolor'],['giải thích lãi suất bằng biểu đồ','dataviz'],['demo ứng dụng SaaS','living-screencast'],['phóng sự làng nghề','archive-lighttable'],['BLOOM. 35s','toy-mix-35-20261221'],['3D toy launch','brick-toy']]){
+    const r=await plan(q);
+    assert.equal(keys(r)[0],'style:'+style,q);
+    assert.equal(new Set(r.ingredients.map(i=>i.role)).size,r.ingredients.length);
+    assert.ok(r.ingredients.every(i=>i.why && i.quality.prompt && catalogKeys.has(i.key) && r.text.includes(i.key)),q);
+    assert.deepEqual(keys(await plan(q)),keys(r));
+  }
+  const still=await plan('silent perfume ad, locked camera, no text');
+  assert.ok(keys(still).includes('technique:camera-static-shot'));
+  assert.ok(!still.ingredients.some(i=>['Chữ','Âm thanh'].includes(i.role)));
+  const flat=await plan('đồ chơi vui nhộn không dùng 3D, không âm thanh');
+  assert.ok(!keys(flat).some(k=>/3d|brick-toy|audio-/.test(k)));
+  assert.equal((await plan('zxqv blorp')).status,'needs-detail');
+  assert.deepEqual(keys(await plan('')),[]);
 });

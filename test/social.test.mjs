@@ -226,3 +226,43 @@ test('Whole-profile daily history follows each Facebook alias without cross-acco
   const report=loadAnalytics({root,now:new Date(now)});
   assert.deepEqual(report.channels.map(c=>[c.id,c.growth.metrics.views.points[0].value]).sort(),[['facebook:garden',33],['facebook:toys',44]]);
 });
+
+test('PH-DATA-001 local MP4 import, duplicate protection and linked calendar draft',async t=>{
+  const root=path.join(tmp(),'studio');init(root);
+  const server=createProductionHouseServer({workspaceRoot:root});
+  const {port}=await server.listen();t.after(()=>server.close());
+  const origin='http://127.0.0.1:'+port,url=origin+'/__production-house/';
+  const {token}=await (await fetch(url+'workspace-session')).json();
+  const data=fs.readFileSync('examples/projects/demo/pop/output/POP.mp4');
+  const send=(body,headers)=>fetch(url+'import-video',{method:'POST',body,headers:{
+    origin,'x-ph-workspace':identity(root),'x-ph-review-token':token,'content-type':'video/mp4',
+    'x-video-name':encodeURIComponent('../Cà phê.mp4'),...headers}});
+  const bad=Buffer.alloc(128);
+  assert.equal((await send(bad,{origin:'https://example.org'})).status,403);
+  assert.equal((await send(bad,{'x-ph-review-token':''})).status,403);
+  assert.equal((await send(bad,{'x-ph-workspace':'stale'})).status,409);
+  assert.equal((await send(bad,{'content-type':'text/plain'})).status,415);
+  assert.equal((await send(bad)).status,422);
+  assert.equal(fs.readdirSync(root).some(f=>f.startsWith('.takegrain-import-')),false);
+  const info=await (await send(data)).json();
+  assert.equal(info.title,'Cà phê');
+  assert.deepEqual(info.format,{w:360,h:640,ratio:'9:16',fps:30});
+  assert.equal(info.durationSeconds,35);
+  assert.equal(info.frames,1050);
+  assert.equal(info.duplicate,false);
+  const videoProject=info.ownerPath;
+  const dir=path.join(root,videoProject);
+  const manifest=JSON.parse(fs.readFileSync(path.join(dir,'video.json')));
+  assert.equal(manifest.status,'draft');
+  assert.ok(data.equals(fs.readFileSync(path.join(dir,manifest.candidate))));
+  assert.equal((await (await send(data,{'x-video-name':'other.mp4'})).json()).duplicate,true);
+  assert.equal(fs.readdirSync(path.dirname(dir)).length,1);
+  const call=input=>social(root,input,{now,api:{checkChannel:async()=>'Example'}});
+  await call(account);
+  await assert.rejects(call({...draft,videoProject:'../other'}),/Invalid video/);
+  const post=await call({...draft,videoProject});
+  const schedule=await (await fetch(url+'schedule')).json();
+  assert.ok(schedule.posts.find(p=>p.routeId===post.id)?.videoKey);
+  const approved=await call({...post,action:'approve'});
+  await assert.rejects(call({...approved,action:'schedule',confirm:post.id}),/public HTTPS/);
+});

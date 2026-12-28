@@ -2,7 +2,9 @@
 
 **English** · [Tiếng Việt](README.vi.md)
 
-A local video studio for you and your AI assistant. Start from an idea, find a style, borrow single techniques from finished films, and copy a ready prompt into the AI you already use. It also helps you plan channels, check a posting schedule and read results.
+A local video studio for you and your AI assistant. Start from an idea, find a style, borrow single techniques from finished films, and copy a ready prompt into the AI you already use. Bring your own MP4s into projects, inspect drafts in the browser, plan posts and review channel results.
+
+**Using an AI assistant?** Open the cloned folder and ask it to [follow the AI guide](docs/AI.md). [Open the local web app](#start) · [Manage an existing video](#bring-your-own-video) · [Plan a post](#plan-a-post)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/films-still.webp">
@@ -30,24 +32,44 @@ Next time, run `npm start` again or double-click `TakeGrain.command` (macOS) or 
 
 ## Try this first
 
-1. In **Explore**, type an idea such as "a cozy coffee shop" or pick a mood.
-2. Open **Styles**, find BLOOM. and choose **Use as a template**.
-3. Change one ingredient, then choose **Copy for AI** and paste it into your assistant.
+1. In **Explore**, enter “20-second vertical perfume ad, glass bottle, no text”. In **Styles**, expand **Suggested recipe** to see the reason for each choice.
+2. Choose **Add recipe to mixer**, review the roles and edit the brief. **Copy for AI** prepares a prompt for your own assistant. Planning runs locally without an AI service.
+3. Open **What’s inside > Resource quality** to browse cards with prompts. The seeded installation has 118 techniques and 52 styles with prompts, including two sample films. Counts change with your data.
 
 ## Start with an AI assistant
 
-Open this folder in an AI tool that can read files and run commands, then paste:
+Open this folder in an assistant that can read files and run commands. Paste this request.
 
-> Read README.md and docs/AI.md. Check Node and run `node ph.mjs doctor --check`. Tell me where my data folder is. If there is none, create it with the two sample films and open TakeGrain. If there is one, keep it and use it. Show me how to view POP. and BLOOM., then mix the camera of POP. with the material of BLOOM. for a 35-second vertical video about a coffee shop. Show me the prompt and a 3-second test plan first. Do not install tools, spend money or post anything.
+> Read docs/AI.md. Check Node and run node ph.mjs doctor --check. Keep my current data folder. If uninitialized, create the sample workspace. Open the local web app and give me its actual address. Show me where to find my videos, resources and calendar. Use style recipe to explain a 20-second portrait perfume ad. Show me one short test plan. Do not install packages, render, sync external data or publish.
+
+## Bring your own video
+
+1. Open **All videos**. Drop one standard MP4 (up to 4 GiB) or select **Choose video**. Keep enough disk space for a copy.
+2. TakeGrain creates a local draft project with a review copy, reads the dimensions, aspect ratio, average frame rate and duration, and opens the post planner. Reimporting identical bytes reuses the imported project.
+3. Pick or create a channel. Enter the topic, caption and time with UTC offset, then **Save draft**. Open **Schedule** and select the post to return to the video. To plan later, close the dialog and use **Overview > Plan a post**.
+
+Your original stays in place. Use a browser-compatible H.264 MP4 if playback fails. For an existing project or raw footage, see the [manual workflow](docs/AI.md#register-an-existing-mp4).
+
+## Plan a post
+
+In **Channels > Profile**, create a manual channel and choose its time zone. In **Write**, save a draft with its planned date and time. Check **Posts**, close Channels and open **Schedule**. Choose week or month. The calendar shows Vietnam time (UTC+7), while Posts uses the profile time zone. A draft can appear on the calendar before it counts as scheduled.
+
+Registering a video does not create a post. A local draft or approval never uploads an MP4. For a manual channel, schedule on the platform separately. Import measurements via **Channels > Data**, then open **Performance**. [Data formats and optional connections](docs/COMMUNICATIONS.md).
+
+To run in the foreground, use `npm run serve`, open the exact local URL printed by the terminal and press Ctrl+C when finished. The port can vary. Keep the server running while using the browser.
 
 ## Useful commands
 
 | I want to | Command |
 |---|---|
 | Check my setup without changing anything | `node ph.mjs doctor --check` |
-| Start with an empty library | `node ph.mjs init --empty` |
+| Start without the two sample projects (first run only) | `node ph.mjs init --empty` |
 | List my projects | `node ph.mjs list --summary` |
+| Build an offline recipe and explain choices | `node ph.mjs style recipe "20s vertical perfume ad, no text"` |
 | Get style ideas for a brief | `node ph.mjs style suggest "a cozy coffee shop"` |
+| Mix a material with a camera move offline | `node ph.mjs style mix "Perfume" glass-product motion-3d-camera-orbit` |
+| Check resource quality and possible duplicates | `node ph.mjs resources audit` |
+| Find techniques with individual guidance | `node ph.mjs find "transition" --kind technique --min-level 2` |
 | Search techniques and tools | `node ph.mjs find "Three.js"` |
 | Mix two films | `node ph.mjs style mix "Coffee shop" POP.=Camera "BLOOM.=Material"` |
 | Create a new project | `node ph.mjs new morning "Morning coffee"` |
@@ -61,7 +83,7 @@ To update, run `git pull --ff-only` and restart the app.
 
 ## What is included
 
-- Two sample films, 59 style references, more than 1,900 techniques and 21 tool and method notes. Many entries are a name, a short note and a link; the full work stays at its source.
+- Two sample films, 59 other styles, 1,858 techniques, 56 short editing styles, 22 templates and 21 tool and method notes. Many entries are a name, a short note and a link; the full work stays at its source.
 - Channel planning with CSV import. YouTube and Buffer connections are optional, and you connect your own accounts.
 - **References**, **Showcase** and **Sound** start empty. Your own material goes there.
 

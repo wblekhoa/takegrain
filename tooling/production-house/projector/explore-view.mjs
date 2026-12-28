@@ -121,7 +121,61 @@ export function rowPictures(library, own) {
   return [...picked, ...rest.filter((_, i) => i % step === 0)].slice(0, 4);
 }
 
-export function renderInventory({ root, el, items, shelves, jobs, sourcesOf, previewImage }) {
+// PH-DATA-002. Counts come from the same snapshot as the cards. Additional shelves are separate.
+function qualityPanel({el,button,openDetail,items,quality}) {
+  const section=el('section',undefined,'resource-quality');
+  const number=n=>n.toLocaleString(locale);
+  const header=el('div',undefined,'quality-header');
+  header.append(el('h2',t('Resource quality')),el('span',t('{0} catalog entries',number(quality.total)),'muted'));
+  const body=el('div',undefined,'quality-body');
+  const coverage=el('div',undefined,'quality-coverage');
+  coverage.append(el('h3',t('Available prompts')));
+  for(const [kind,scope,label] of [['technique','craft',t('Techniques')],['style','styles',t('Styles')]]) {
+    const counts=quality.byKind[kind];
+    if(!counts?.total) continue;
+    const link=el(counts.withPrompt?'a':'div',undefined,'quality-link');
+    if(counts.withPrompt) link.href=routeHash({library:'knowledge',scope,kind,ready:'prompt'});
+    const bar=el('span',undefined,'quality-track'),fill=el('span');
+    fill.style.width=100*counts.withPrompt/counts.total+'%';
+    bar.append(fill);
+    link.append(el('span',label),el('strong',number(counts.withPrompt)+' / '+number(counts.total)),bar);
+    coverage.append(link);
+  }
+  const levels=el('div',undefined,'quality-levels');
+  levels.append(el('h3',t('Evidence on this device')));
+  const labels=[t('Index only'),t('Individual guidance'),t('Local preview'),t('Film and recipe'),t('Rated and saved')];
+  labels.forEach((label,i)=>{
+    const cell=el('div',undefined,'quality-level');
+    cell.append(el('span','L'+(i+1),'muted'),el('span',label),el('strong',number(quality.levels[i+1])));
+    levels.append(cell);
+  });
+  body.append(coverage,levels);
+  section.append(header,body);
+  const footer=el('div',undefined,'quality-footer');
+  const skipped=Object.values(quality.skippedByReason).reduce((sum,n)=>sum+n,0);
+  footer.append(el('span',t('{0} matches skipped during import',number(skipped)),'muted'));
+  if(quality.reviewGroups) {
+    const review=el('details',undefined,'quality-review');
+    review.append(el('summary',t('Review possible duplicates ({0})',number(quality.reviewGroups))));
+    const lookup=new Map(items.map(it=>[it.kind+':'+it.id,it]));
+    const reason={title:t('Same title'),prompt:t('Same prompt'),filmHash:t('Same film'),id:t('Same ID')};
+    for(const group of quality.review) {
+      const line=el('div',undefined,'quality-pair');
+      line.append(el('span',reason[group.reason],'muted'));
+      for(const key of group.keys) {
+        const it=lookup.get(key);
+        if(it) line.append(button(it.title+' · '+it.id,()=>openDetail(it),'quality-option'));
+      }
+      review.append(line);
+    }
+    footer.append(review);
+  } else footer.append(el('span',t('No matches to review')));
+  section.append(footer);
+  return section;
+}
+
+export function renderInventory({ root, el, items, shelves, jobs, sourcesOf, previewImage, button, openDetail, quality }) {
+  if(quality) root.append(qualityPanel({el,button,openDetail,items,quality}));
   const rows = libraryInventory(items, shelves), list = el('div', undefined, 'inventory');
   for (const row of rows.filter(r => r.count !== 0)) {
     const line = el('section', undefined, 'inventory-row'), text = el('div', undefined, 'inventory-text'), view = el('div', undefined, 'inventory-pictures');

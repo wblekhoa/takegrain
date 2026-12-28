@@ -4,7 +4,7 @@ type: ux
 product: production-house
 title: "Kho làm việc trên máy"
 status: active
-updated: 2026-12-24
+updated: 2026-12-28
 summary: "Lần đầu mở TakeGrain, đổi kho, xem mẫu, giữ công thức và rà lịch."
 tags: [area/video, area/publish]
 export: []
@@ -30,10 +30,15 @@ export: []
 - **PH-DATA-001** · Tạo dự án bằng `node ph.mjs new`. Workflow & checks ghi Short film và việc tiếp theo là khai bản dựng. Danh sách Tools & modules chỉ có công cụ dùng được trên máy này.
 - **PH-UI-001** · Gõ ý tưởng bằng lời thường ở Styles, có dấu hoặc không dấu. Ba thẻ đầu ghi lý do ở dòng “Fits because” và mô tả ngắn. Chọn Show more suggestions để mở thêm sáu thẻ. Khi chỉ nhận ra mục đích, tiêu đề đổi thành Suggestions by video purpose. Khi không nhận ra gì, trang đưa các nút cảm xúc và chủ đề để chọn tiếp.
 - **PH-UI-001** · Khi gợi ý theo đề bài chưa có thẻ khớp, lệnh nói rõ và đưa ba điểm bắt đầu chung. Prompt sao chép từ giỏ góp ý chỉ dùng lệnh và tệp có trên bản vừa tải về. AI không duyệt hoặc đặt lịch thay chủ.
+- **PH-DATA-002** · Trong Phong cách, nhập ý tưởng rồi mở Công thức đề xuất. Xem lý do, mở thẻ hoặc thêm vào bộ phối. Giữ các mục đã có trong giỏ. [Hướng dẫn người dùng](../../../README.vi.md).
+- **PH-DATA-002** · Mở **Kho có gì > Chất lượng tài nguyên**. Chọn dòng Kỹ thuật hoặc Phong cách để lọc thẻ có prompt. Xem năm mức bằng chứng và mở nhóm nghi trùng để đối chiếu từng thẻ. Không xóa hoặc sửa dữ liệu khi xem.
+- **PH-DATA-002** · Chạy `node ph.mjs resources audit` để biết số thẻ có hướng dẫn riêng và xem các nhóm nghi trùng. Dùng `node ph.mjs find "transition" --min-level 2 --limit 10 --offset 0` để xem từng trang. Mức chất lượng phản ánh bằng chứng hiện có trên máy. [Cách dùng cho AI](../../AI.md).
 - **PH-DATA-002** · Chọn BLOOM. trong Styles, xem phim, dùng năm vai trò cho một brief khác. Đánh giá tốt lưu công thức trong kho. Đánh giá lại cùng phim không tạo thẻ thứ hai. Báo cáo trùng chỉ giúp xem xét, không thay tệp.
 - **PH-COM-001** · `channels example` đưa mẫu, `channels review` chỉ ra hai bài quá sát cùng kênh. `overview` cho biết độ phủ của dữ liệu cục bộ. Xem [hướng dẫn](../../COMMUNICATIONS.md).
 
 ## PH-UI-001 · Điều hướng và khả năng đọc
+
+Tất cả video nhận một MP4 qua kéo thả hoặc nút Chọn video. Hiện thông số khi nhập thành công và mở bước chọn kênh, soạn bài với tên dự án. Đóng lại vẫn giữ dự án. Tệp trùng cho phép mở dự án hoặc lên lịch thủ công. Bản nháp đã lưu hiện trong Tổng quan và trên Lịch đăng, có nút quay lại video.
 
 Tên studio hiển thị ngay dưới TakeGrain để phân biệt chế độ chạy. Thanh bên có hai nhóm. **Library** để tra cứu. **Your videos** gồm All videos, Schedule, [Channels](channels.md) và Performance. Trên điện thoại, thanh bên thu gọn sẵn, chỉ còn tên trang đang mở và nút Filters, để kết quả hiện ngay bên dưới. Chọn một trang thì menu tự gập lại. Nút ghi “on” khi có lựa chọn. Khi nhóm chỉ có hai dự án mẫu hoặc một trong hai, ảnh bìa lớn và nút Explore styles dẫn thẳng tới thư viện. Các nhóm sản xuất vẫn dùng lưới nhiều cột. Thống kê hiển thị bốn chỉ số riêng, chuyển thành hai cột khi không đủ chiều rộng. Lịch mới trống khi chưa có bài.
 
@@ -51,4 +56,4 @@ Trong Overview, đường kẻ dưới tiêu đề và mô tả ngắn giúp ph�
 
 Trong Styles, xem trọn bố cục của ảnh dọc, ảnh ngang và phim mẫu. Thẻ và phần chi tiết dùng cùng poster gốc khi có trên máy. Video dọc và ngang nằm giữa khung phát, hiển thị đủ hình và thanh điều khiển. Trong Techniques, rê chuột lên thẻ có demo để xem chuyển động thật. Tài liệu chỉ có chữ và prompt có ảnh gần như trống nằm ở phần tra cứu gọn. Vẫn có thể tìm theo tên, sao chép và mở video nếu có nguồn phát.
 
-Trong Tools & lessons, ảnh ba khung trích từ video đã lưu giúp so sánh các thời điểm. Với nguồn GitHub, thẻ và phần chi tiết ưu tiên ảnh chụp từ dự án hoặc thẻ chia sẻ của GitHub. Khi thiếu ảnh, TakeGrain dùng sơ đồ minh họa. [Cách lấy ảnh](../../../README.md#ảnh-repo-trong-tools--lessons). Chọn hình hoặc tên để mở bài học và xem nguồn.
+Trong Tools & lessons, ảnh ba khung trích từ video đã lưu giúp so sánh các thời điểm. Với nguồn GitHub, thẻ và phần chi tiết ưu tiên ảnh chụp từ dự án hoặc thẻ chia sẻ của GitHub. Khi thiếu ảnh, TakeGrain dùng sơ đồ minh họa. [Cách lấy ảnh](../../../README.vi.md#ảnh-repo-trong-tools--lessons). Chọn hình hoặc tên để mở bài học và xem nguồn.

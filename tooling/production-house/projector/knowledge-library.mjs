@@ -22,6 +22,7 @@ import { styleRegistryEndpoint, validateStyleRegistry } from './extra-libraries.
 import { createCheckGroup, createPicker, skeleton, leadIcon, closeButton, afterLeave, groupTitle, pinBar } from './ui-states.mjs';
 import { styleFacets, styleTraits, excludesSample, sampleMatch, validSample, directions, ideaRoutes, defaultRole, roles, composePrompt, isStyle } from './style-mix.mjs';
 import { itemJob } from './library-jobs.mjs';
+import {briefRecipe} from './brief-recipe.mjs';
 import { renderExplore, renderInventory, shelfCounts } from './explore-view.mjs';
 import { intentLabel } from './style-intent.mjs';
 import { bothWays, dataText, lang, locale, plural, t } from './i18n.mjs';
@@ -109,7 +110,8 @@ export function styleItems(art, registry) {
 const linkHosts = new Set(['www.prompt-motion.com', 'prompt-motion.com', 'pdoom.video', 'www.tiktok.com', 'www.instagram.com', 'www.youtube.com', 'youtu.be', 'github.com', 'helpx.adobe.com', 'theasc.com', 'linzhiqiu.github.io', 'wonderunit.com', 'dribbble.com', 'www.behance.net', 'behance.net', 'edit.trysometh.ing']);
 
 export function validateKnowledge(data) {
-  if (data?.schemaVersion !== 1 || !Array.isArray(data.needs) || !Array.isArray(data.tags) || !Array.isArray(data.items) || data.items.length > 5000) throw Error('Invalid knowledge snapshot');
+  if (data?.schemaVersion !== 1 || !Array.isArray(data.needs) || !Array.isArray(data.tags) || !Array.isArray(data.items)) throw Error('Invalid knowledge snapshot');
+  // PH-DATA-002. Validate every record, including those beyond the first 5000.
   const str = (s, max = 4000) => typeof s === 'string' && s.length <= max;
   const ids = new Set();
   for (const n of data.needs) {
@@ -322,6 +324,7 @@ export function searchKnowledge(data, query = '', need = '', kind = '', tag = ''
     if (kind && it.kind !== kind) return false;
     if (tags.length && !tags.some(t => it.tags.includes(t))) return false;
     if (!tokens.length) return true;
+    if (phrase===normalize(it.id) || phrase===normalize(it.kind+':'+it.id)) return true;
     if (it.sample && excludesSample(it,query)) return false;
     if (sampleMatch(it,phrase)) return true;
     if (prompts && it.promptIndex && tokens.every(t => it.promptIndex.includes(t))) return true;
@@ -449,7 +452,8 @@ export function createKnowledgeLibrary({ root, sidebar = null, headerControls = 
     if (sidebar) sidebar.hidden = exploring;
     root.replaceChildren(skeleton(document, { label: t('Loading the library…') })); root.setAttribute('aria-busy', 'true');
     try {
-      const res = await fetcher(knowledgeEndpoint, { cache: 'no-store' }); if (!res.ok) throw Error('Unavailable');
+      const inventory=!exploring && !params.get('scope');
+      const res = await fetcher(knowledgeEndpoint+(inventory?'?quality=1':''), { cache: 'no-store' }); if (!res.ok) throw Error('Unavailable');
       const loaded = validateKnowledge(await res.json());
       // an old per-tab scope opens its library list with that store's chip pressed
       const alias = SCOPE_ALIASES[params.get('scope')];
@@ -725,6 +729,31 @@ export function createKnowledgeLibrary({ root, sidebar = null, headerControls = 
       const anchor = options[0].it.sample && (!idea || options[0].direct) ? options[0].it : null, partial = options[0].partial;
       proposed.append(el('h3', anchor ? t('Start from {0}', shortTitle(anchor)) : partial ? t('Suggestions by video purpose') : idea ? t('Suggestions for your idea') : t('Suggestions to start with')));
       if (partial) proposed.append(el('p',t('Add a subject or a mood for closer suggestions.'),'muted'));
+      if(idea && scope==='styles'){
+        const plan=briefRecipe(allItems,idea,{styles:pool,pick:options.find(isPicked) && picked});
+        if(plan.rows.length){
+          const panel=el('details',undefined,'brief-recipe');
+          panel.append(el('summary',t('Suggested recipe · {0} cards',plan.rows.length)));
+          for(const {it,role,why} of plan.rows){
+            const row=el('div',undefined,'brief-ingredient');
+            const title=button(shortTitle(it),()=>openDetail(it),'knowledge-title');
+            row.append(el('span',dataText(role),'muted'),title,el('span',why));
+            panel.append(row);
+          }
+          const status=el('p','','muted');status.setAttribute('role','status');
+          panel.append(button(t('Add recipe to mixer'),()=>{
+            if(edited || basket.size+plan.rows.filter(({it})=>!basket.has(itemKey(it))).length>40){
+              status.textContent=t('Save your draft and clear the basket before adding a new recipe.');return;
+            }
+            for(const {it,role} of plan.rows) {
+              const entry=basketEntry(it,sourcesFor(it));
+              if(!basket.has(entry.key)) basket.set(entry.key,{...entry,role});
+            }
+            syncBasket();openMixer();
+          },'button primary'),status);
+          proposed.append(panel);
+        }
+      }
       proposed.append(list);
       for (const {it,note,role,match,why} of options) {
         const entry = el('article',undefined,'knowledge-card mix-choice'); entry.dataset.item = it.kind + ':' + it.id;
@@ -906,7 +935,7 @@ export function createKnowledgeLibrary({ root, sidebar = null, headerControls = 
       bar.hidden = overview || !bar.children.length; if (sidebar) sidebar.hidden = overview;
       if (overview) {
         proposed.hidden = true; count.textContent = '';
-        renderInventory({ root: results, el, items: data.items, shelves: data.shelves, jobs: data.jobs, sourcesOf: it => pictureOf(it, data), previewImage });
+        renderInventory({ root: results, el, button, openDetail, quality:data.quality, items: data.items, shelves: data.shelves, jobs: data.jobs, sourcesOf: it => pictureOf(it, data), previewImage });
         return;
       }
       drawProposals(need,tag);
@@ -1152,7 +1181,7 @@ export function createKnowledgeLibrary({ root, sidebar = null, headerControls = 
         } else if(it.promptText) {
           const d=el('details',undefined,'knowledge-fold');
           d.open=true;
-          d.append(el('summary',t('Original prompt · {0}', it.sourceLabel)),el('pre',it.promptText,'knowledge-card-text'));
+          d.append(el('summary',t('Original prompt · {0}', it.guide?'TakeGrain':it.sourceLabel)),el('pre',it.promptText,'knowledge-card-text'));
           actions.append(copyForAI(status),status);
           a.append(actions,d);
         } else { actions.append(copyForAI(status),status); a.append(actions); }

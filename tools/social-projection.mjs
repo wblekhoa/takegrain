@@ -31,7 +31,8 @@ export function calendarSocial(root,existing){
     if(['cancelled','held','pending'].includes(p.status))return [];
     const c=state.profiles.find(c=>c.id===p.channel);
     if(!c||existing.some(x=>x.publishing?.posts?.some(o=>o.platform===c.platform&&o.account===c.account&&p.remoteId&&p.remoteId===o.providerPostId)))return [];
-    const post={platform:c.platform,account:c.account,routeId:p.id,postSurface:p.surface,surface:p.surface,
+    const video=p.videoProject && existing.find(v=>v.ownerPath===p.videoProject);
+    const post={...(video?{videoKey:video.key}:{}),platform:c.platform,account:c.account,routeId:p.id,postSurface:p.surface,surface:p.surface,
       content:p.caption||'',body:p.caption||'',postTitle:p.title,state:p.status,
       mode:p.source?'history':c.provider==='buffer'?'automatic':'manual',provider:c.provider,providerPostId:p.remoteId,
 

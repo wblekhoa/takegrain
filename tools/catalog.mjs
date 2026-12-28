@@ -9,7 +9,14 @@ import {resolveContained} from '../tooling/production-house/lib/paths.mjs';
 /** Adds our own line in both languages and the subject, mood and job ids to the styles that shared/video/style-index.json knows. */
 function describe(data) {
   const {styles}=json(path.join(APP,'shared/video/style-index.json'));
+  const guides=json(path.join(APP,'shared/video/style-guides.json'));
   for(const it of data.items) {
+    // Overlay after source merging so a local exercise never changes source identity.
+    if(it.kind==='style' && !it.sample && !it.promptText && Object.hasOwn(guides,it.id)) {
+      it.promptText=guides[it.id];
+      it.guide=true;
+      it.sourceLabel??='TakeGrain';
+    }
     const row=Object.hasOwn(styles,it.kind+':'+it.id) && styles[it.kind+':'+it.id];
     if(row) {it.vi=row.vi;if(row.en) it.en=row.en;it.fit={topics:row.topics,moods:row.moods,uses:row.uses};if(row.broad) it.broad=true;}
   }
@@ -66,9 +73,17 @@ export function catalog(root,learned=null) {
     graphics:'Dùng một chủ thể đơn giản. Giữ đường nét rõ ở khung đầu, giữa và cuối.',
     vfx:'Cố định ánh sáng và chuyển động gốc. So bản có hiệu ứng với bản gốc ở cùng thời điểm.'
   };
+  // PH-DATA-002. Original exercises are distinct from upstream material.
+  const guides=json(path.join(APP,'shared/video/technique-guides.json'));
   const initial=data.items; data.items=[];
   for(const it of initial) {
     if (it.sourceOnly) {
+      if(it.kind==='technique' && Object.hasOwn(guides,it.id)) {
+        [it.summary,it.en,it.promptText]=guides[it.id];
+        it.vi=it.summary;
+        it.sourceLabel='TakeGrain';
+      }
+      if(!it.summary) it.genericExercise=true;
       it.summary??=exercises[it.job]??'Thử một thay đổi trong ba giây và đối chiếu với bản gốc.';
       it.extra='Chỉ mục nguồn · Mở liên kết để đọc bản gốc';
       it.card=it.title+' · '+it.summary+' '+it.open[0];

@@ -2,7 +2,9 @@
 
 [English](README.md) · **Tiếng Việt**
 
-Sản xuất video cùng AI trên máy của bạn. Xem hai phim 35 giây **POP.** và **BLOOM.**, tách từng kỹ thuật, phối thành ý tưởng mới rồi lưu công thức bạn thích. TakeGrain cũng giúp bạn xây kênh, rà lịch và đọc số liệu social.
+Sản xuất video cùng AI trên máy của bạn. Xem hai phim 35 giây **POP.** và **BLOOM.**, tách từng kỹ thuật, phối thành ý tưởng mới rồi lưu công thức bạn thích. Bạn cũng có thể đưa MP4 của mình vào dự án, xem bản dựng trên web local, quản lý tài nguyên, lên lịch và đọc số liệu kênh.
+
+**Dùng cùng AI** · [Hướng dẫn cho AI](docs/AI.md) · [Quản lý video có sẵn](#quản-lý-video-có-sẵn) · [Xem lịch đăng](#xem-lịch-đăng)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/films-still.webp">
@@ -19,7 +21,7 @@ cd takegrain
 
 Mở thư mục vừa tải trong công cụ AI có thể đọc tệp và chạy lệnh trên máy. Dán đoạn này vào chat.
 
-> Đọc README.vi.md và docs/AI.md. Kiểm tra Node và chạy `node ph.mjs doctor --check`. Cho tôi biết kho dữ liệu nằm ở đâu. Nếu chưa có kho, hãy khởi tạo với hai phim mẫu rồi mở TakeGrain. Nếu đã có kho thì giữ nguyên và dùng kho đó. Chỉ tôi cách xem POP. và BLOOM., thử phối camera của POP. với chất liệu của BLOOM. để làm video dọc 35 giây về một quán cà phê. Cho tôi xem prompt và phương án thử 3 giây trước. Chưa cài thêm công cụ, trả phí hay đăng bài.
+> Đọc README.vi.md và docs/AI.md. Kiểm tra Node và chạy node ph.mjs doctor --check. Giữ kho hiện có. Nếu chưa có kho, khởi tạo hai phim mẫu. Mở web local và cho tôi địa chỉ thực tế. Chỉ tôi nơi quản lý video, tài nguyên và lịch đăng. Dùng style recipe để đề xuất công thức quảng cáo nước hoa 20 giây khổ dọc, giải thích lựa chọn và đề xuất một cảnh thử. Chưa cài gói, đồng bộ nguồn, render hoặc đăng bài.
 
 TakeGrain dùng AI mà bạn đang mở. Bạn có thể tự dùng giao diện và dòng lệnh mà không cần API key hay `npm install`.
 
@@ -47,14 +49,38 @@ Trang **Explore** mở đầu tiên. Gõ ý tưởng hoặc chọn một ảnh g
 
 Trong **Library → Styles**, tìm BLOOM., mở phim rồi chọn **Use as a template**. Đổi một vai trò rồi chọn **Copy for AI**. Bản xem thử là 360×640, 30 fps. Mã cảnh, âm nhạc và công thức nằm trong [hai dự án mẫu](examples/projects/demo).
 
+## Từ ý tưởng đến công thức
+
+Trong **Khám phá**, nhập “Quảng cáo nước hoa cao cấp 20 giây, khổ dọc, không chữ”. Sang **Phong cách**, mở **Công thức đề xuất** để xem lý do chọn từng thẻ. Chọn **Thêm vào bộ phối**, kiểm tra vai trò, sửa prompt rồi chọn **Sao chép cho AI**. Công thức được chọn trên máy bằng quy tắc và tài nguyên có sẵn.
+
+Trong **Kho có gì > Chất lượng tài nguyên**, bấm **Kỹ thuật** hoặc **Phong cách** để lọc các mục có prompt. Bản cài với hai phim mẫu có 118 kỹ thuật và 52 phong cách kèm prompt. Số mục thực tế tùy kho đang mở.
+
+## Quản lý video có sẵn
+
+1. Mở **Tất cả video**, kéo thả một tệp MP4 thông thường (tối đa 4 GiB) hoặc bấm **Chọn video**. Cần đủ dung lượng cho một bản sao.
+2. TakeGrain giữ nguyên tệp gốc, tạo dự án nháp và đọc kích thước, tỷ lệ, tốc độ khung hình trung bình cùng thời lượng. Nhập lại đúng tệp đã nhập sẽ mở lựa chọn cho dự án cũ.
+3. Chọn hoặc tạo kênh, điền chủ đề, nội dung và giờ kèm múi giờ rồi lưu nháp. Mở **Lịch đăng** và chọn bài để quay lại video. Nếu chưa muốn lên lịch, đóng hộp thoại. Sau này mở **Tổng quan > Lên lịch đăng** trong dự án.
+
+Nếu trình duyệt không phát được, thử MP4 mã hóa H.264. Với dự án có sẵn hoặc tư liệu thô, xem [hướng dẫn cho AI](docs/AI.md#register-an-existing-mp4).
+
+## Xem lịch đăng
+
+Mở **Quản lý kênh > Hồ sơ**, tạo kênh thủ công và chọn múi giờ. Vào **Soạn bài**, lưu nháp kèm ngày giờ. Kiểm tra **Lịch bài**, đóng hộp thoại rồi mở **Lịch đăng** để xem theo tuần hoặc tháng. Lịch bài dùng giờ của kênh, Lịch đăng dùng giờ Việt Nam (UTC+7). Bản nháp có thể hiện trên lịch khi số bài sắp đăng vẫn bằng 0.
+
+Thêm MP4 vào dự án không tự tạo bài đăng. Lưu nháp hoặc duyệt trên máy không tải video lên mạng. Với kênh thủ công, bạn đặt lịch riêng trên nền tảng. Nhập số liệu ở **Quản lý kênh > Dữ liệu**, sau đó mở **Hiệu quả nội dung**. [Mẫu CSV và cách nối dịch vụ](docs/COMMUNICATIONS.md).
+
 ## Thử theo nhu cầu
 
 | Tôi muốn | Lệnh từ thư mục ứng dụng |
 |---|---|
 | Kiểm tra nơi lưu và công cụ, chỉ đọc | `node ph.mjs doctor --check` |
 | Xem dự án | `node ph.mjs list --summary` |
+| Phối chất liệu và camera khi ngoại tuyến | `node ph.mjs style mix "Nước hoa" glass-product motion-3d-camera-orbit` |
+| Kiểm tra chất lượng và các nhóm nghi trùng | `node ph.mjs resources audit` |
+| Tìm kỹ thuật có hướng dẫn riêng | `node ph.mjs find "transition" --kind technique --min-level 2` |
 | Tìm kỹ thuật hoặc kho mã trong 21 nguồn | `node ph.mjs find "Three.js"` |
 | Xem công thức gốc | `node ph.mjs style show BLOOM.` |
+| Phối công thức và giải thích lý do | `node ph.mjs style recipe "Quảng cáo nước hoa 20 giây dọc không chữ"` |
 | Gợi ý theo đề bài | `node ph.mjs style suggest "đồ chơi 3D nảy theo nhạc"` |
 | Phối hai phim | `node ph.mjs style mix "Quán cà phê" POP.=Camera "BLOOM.=Chất liệu"` |
 | Tạo thư mục, brief và bản nháp | `node ph.mjs new morning "Cà phê sáng"` |
@@ -108,7 +134,7 @@ node ph.mjs style show directorskill-video-text-to-video
 node ph.mjs style mix "So sánh hai sản phẩm" POP. recipe:openmontage-product-comparison
 ```
 
-Xem [danh sách nguồn và quy tắc tránh trùng](docs/product/logic/workspace.md#nguon-github). `node ph.mjs style list --sources --stats` cho biết từng nguồn bổ sung có bao nhiêu mục mới, trùng hoặc vượt giới hạn. Số lượng có thể khác nhau giữa các kho cá nhân.
+Xem [danh sách nguồn và quy tắc tránh trùng](docs/product/logic/workspace.md#github-source). `node ph.mjs style list --sources --stats` cho biết từng nguồn bổ sung có bao nhiêu mục mới, trùng hoặc vượt giới hạn. Số lượng có thể khác nhau giữa các kho cá nhân.
 
 ## Ảnh repo trong Tools & lessons
 

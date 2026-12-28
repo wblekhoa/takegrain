@@ -1,0 +1,587 @@
+{
+  "transition-bloom-flash": [
+    "Dùng vùng sáng để che điểm cắt. Giữ chi tiết vùng tối.",
+    "Hide the cut in a highlight bloom while keeping shadows intact.",
+    "At 30 fps, isolate bright pixels, blur that layer and raise its additive gain for 4 frames. Cut at peak light, then fade the glow over 6 frames. Check that shadow detail survives and the final exposure matches shot B."
+  ],
+  "transition-blur-dissolve": [
+    "Đổi cảnh khi hai hình mờ nhất, giữ tâm chủ thể ổn định.",
+    "Blend the shots at maximum defocus with the subject anchored.",
+    "Align both subjects. Over 12 frames at 30 fps, ramp Gaussian blur from zero to 1% of frame width and back. Crossfade only through the middle 4 frames. Check for double contours and a sharp final frame."
+  ],
+  "transition-cross-dissolve": [
+    "Chồng cảnh để diễn tả thời gian trôi, giữ độ sáng đều.",
+    "Overlap two views to suggest elapsed time without a brightness dip.",
+    "Lock the framing and overlap the clips for 0.6 s. Interpolate from A to B in linear light using complementary weights. Check the midpoint for ghost faces and a luminance dip."
+  ],
+  "transition-cut-on-action": [
+    "Cắt ngay trong hành động, nối đúng vị trí và hướng chuyển động.",
+    "Cut during a gesture and carry its direction across camera angles.",
+    "Mark the frame where a hand grips an object. Cut from wide to close just after contact. Compare the frames on both sides for repeated action, reversed direction or a missing beat."
+  ],
+  "transition-match-cut": [
+    "Nối hai chủ thể có đường nét giống nhau tại cùng vị trí.",
+    "Connect different subjects through a shared outline.",
+    "Match the center and diameter of a round object across two shots. Hard cut on the beat. Overlay the boundary frames at half opacity to check the silhouette stays registered."
+  ],
+  "transition-j-cut": [
+    "Cho âm thanh của cảnh sau xuất hiện trước hình.",
+    "Introduce the next location through sound before the picture changes.",
+    "Start the incoming room tone 0.4 s before the picture cut. Ease out the previous ambience beneath it. Listen with eyes closed for clipping, missing syllables and an implausible level jump."
+  ],
+  "transition-l-cut": [
+    "Giữ tiếng cảnh trước trên hình phản ứng của cảnh sau.",
+    "Carry the outgoing voice over a reaction shot.",
+    "Cut to the listener while the speaker finishes the last phrase. Keep the outgoing voice for about 0.5 s, then fade to room tone. Preserve the final consonant and check for doubled ambience."
+  ],
+  "transition-jump-cut": [
+    "Lược bỏ khoảng chờ trong cùng góc máy để tăng nhịp.",
+    "Compress waiting time with a deliberate jump in one camera setup.",
+    "Remove a pause between two distinct poses from a locked shot. Cut on a word boundary and bridge the sound with room tone. Check that the jump reads as elapsed time, not a one-frame glitch."
+  ],
+  "transition-smash-cut": [
+    "Cắt đột ngột giữa hai cảnh trái ngược để tạo bất ngờ.",
+    "Make a sudden contrast between two scenes land on a single beat.",
+    "Hold a quiet close-up for one beat, then hard cut to a busy wide shot at the start of an action. Place the sound accent on the cut and check peak level without adding a fade."
+  ],
+  "animation-anticipation": [
+    "Lùi nhẹ ngược hướng để báo trước chuyển động chính.",
+    "Signal the main action with a short countermove.",
+    "Before a forward leap, pull the subject back by 8% of the travel distance over 0.15 s. Release into the leap. Check that viewers can read the intended direction before takeoff."
+  ],
+  "animation-arc": [
+    "Dẫn chuyển động theo đường cong liên tục qua các điểm chính.",
+    "Guide the subject along a smooth arc between key poses.",
+    "Place the apex above the midpoint of a toss. Keep horizontal velocity steady and apply constant downward acceleration. Plot the positions every three frames to check for kinks."
+  ],
+  "animation-damping": [
+    "Giảm dần biên độ dao động để vật dừng tự nhiên.",
+    "Reduce overshoot on each swing until the object settles.",
+    "Animate a spring return around the resting position. Halve the amplitude on each full cycle and stop below half a pixel. Inspect the final frames for drift or a visible snap."
+  ],
+  "animation-easing": [
+    "Thay đổi tốc độ vào và ra, giữ nguyên thời lượng.",
+    "Adjust acceleration and braking without changing duration.",
+    "Move a card over 0.4 s using a cubic ease-out. Compare with a linear pass over the same distance. Inspect spacing near the end for a smooth stop without overshoot."
+  ],
+  "editorial-split-screen": [
+    "Đặt hai góc nhìn cạnh nhau để so sánh cùng một hành động.",
+    "Show two views of one action side by side.",
+    "Divide the frame into equal panels and synchronize the contact frame in both takes. Reframe each subject independently. Verify that the seam does not hide a hand, label or face."
+  ],
+  "vfx-freeze-frame": [
+    "Giữ hình tại tư thế dễ đọc nhất, cho âm thanh tiếp tục.",
+    "Hold the clearest pose while the sound continues.",
+    "Choose a sharp action frame, hold it for 0.7 s and continue audio underneath. Resume on the following source frame. Check for a repeated gesture or a displaced sound cue."
+  ],
+  "vfx-motion-blur": [
+    "Làm nhòe theo hướng chuyển động, giữ chữ đứng yên rõ nét.",
+    "Blur moving elements along their velocity while preserving fixed labels.",
+    "Sample the moving layer eight times across half a frame of exposure. Composite static labels afterward. Check silhouettes on the fastest frame and remove trails from stationary objects."
+  ],
+  "vfx-speed-ramp": [
+    "Đổi tốc độ quanh điểm nhấn mà vẫn giữ đúng nhịp tiếp xúc.",
+    "Vary playback speed around a key contact beat.",
+    "For 60 fps footage on a 30 fps timeline, ease from normal speed to half speed before contact and back afterward. Pin contact to the beat. Step through the ramp to check for duplicate frames."
+  ],
+  "camera-dolly": [
+    "Tiến máy để tách chủ thể khỏi hậu cảnh.",
+    "Push toward the subject on a straight track.",
+    "Keep focal length fixed. Move from 3 m to 2 m over 3 seconds. Check that the background slides relative to the foreground without changing the horizon."
+  ],
+  "camera-static-shot": [
+    "Giữ khung cố định để làm rõ thay đổi.",
+    "Lock the frame for a before and after.",
+    "Lock exposure, focus and camera pose. Let an action change only the center third. Overlay the first and last frames to catch edge drift."
+  ],
+  "camera-crab-shot": [
+    "Trượt máy ngang theo bước chân.",
+    "Track sideways alongside a walker.",
+    "Match walking speed from a parallel path. Leave lead room and check that foreground posts never cover the face for a full step."
+  ],
+  "camera-aerial": [
+    "Mở cảnh từ trên cao để xác định vị trí.",
+    "Establish geography from overhead.",
+    "Start above a landmark, drift toward the destination along a visible road and keep north fixed. Confirm the route reads on a small screen."
+  ],
+  "camera-reframing": [
+    "Chuyển bố cục theo ánh nhìn.",
+    "Reframe toward a newly noticed object.",
+    "Wait for the eye turn, pan to its target and settle before the next action. Check that the reveal stays hidden until the glance."
+  ],
+  "camera-steadicam": [
+    "Đi theo nhân vật qua khoảng hẹp.",
+    "Follow a subject through a doorway.",
+    "Float one pace behind the shoulder and arc around the doorway. Keep headroom steady and inspect vertical lines for roll."
+  ],
+  "cine-chiaroscuro": [
+    "Dùng bóng tối để tạo khối cho gương mặt.",
+    "Carve a portrait with directional light.",
+    "Place one narrow key high to the side, subtract fill opposite it and leave one eye lit. Check that the shadow cheek separates from the backdrop."
+  ],
+  "cine-hard-soft-light": [
+    "So độ mềm của bóng trên cùng vật thể.",
+    "Compare shadow edges at equal exposure.",
+    "Render a small key then enlarge its apparent size fourfold. Match midtone brightness. Compare the penumbra and highlight width on a curved edge."
+  ],
+  "cine-rule-of-thirds": [
+    "Chừa khoảng nhìn về phía nhân vật hướng tới.",
+    "Balance a portrait against open space.",
+    "Place the nearer eye on the upper third intersection opposite the gaze. Reserve the facing side for context. Verify the vertical crop retains the eyeline."
+  ],
+  "cine-three-point-lighting": [
+    "Tách chủ thể bằng đèn chính, bù và viền.",
+    "Separate a product with three lights.",
+    "Set a broad key at 45 degrees, add weak opposite fill and a narrow rear rim. Toggle each light alone and check that the logo stays legible."
+  ],
+  "motion-2-5d-photo-animation": [
+    "Tách lớp ảnh để tạo chiều sâu.",
+    "Add parallax to a layered photograph.",
+    "Separate subject, foreground and background. Fill occluded gaps, then offset layers by 4%, 2% and 1% of width. Inspect silhouette edges at maximum travel."
+  ],
+  "motion-3d-assembly-animation": [
+    "Lắp từng bộ phận theo đúng trục.",
+    "Assemble parts along their joint axes.",
+    "Lock the base. Seat the frame before the lid, then insert fasteners. Scrub each contact to catch mesh intersections and floating gaps."
+  ],
+  "motion-3d-camera-orbit": [
+    "Quay quanh sản phẩm giữ tâm ổn định.",
+    "Orbit a product around its visual center.",
+    "Sweep a 35 degree arc at constant radius over two seconds. Aim at the label and check that reflections move without clipping the silhouette."
+  ],
+  "motion-3d-exploded-view": [
+    "Tách lớp để lộ cấu tạo bên trong.",
+    "Reveal the internal stack of a product.",
+    "Spread parts along the assembly axis in depth order. Hold the widest separation for one second. Confirm callout leaders touch the correct surfaces."
+  ],
+  "motion-3d-shape-morph": [
+    "Biến khối liên tục theo các điểm tương ứng.",
+    "Morph between compatible meshes.",
+    "Match vertex order and align pivots. Interpolate positions and recompute normals. Inspect 25%, 50% and 75% for inverted faces."
+  ],
+  "motion-3d-turntable": [
+    "Xoay vật thể trọn vòng để xem mọi mặt.",
+    "Show a seamless full product rotation.",
+    "Place the pivot at the base center. Rotate 360 degrees in six seconds under fixed lighting. Omit the repeated endpoint and inspect the loop seam."
+  ],
+  "motion-animated-area-chart": [
+    "Vẽ miền dữ liệu theo thời gian.",
+    "Reveal a filled time series.",
+    "Fix the axes and baseline. Sweep a clipping window along time, keeping the fill attached to the curve. Verify missing intervals remain gaps."
+  ],
+  "motion-animated-bar-chart": [
+    "So độ lớn từ cùng gốc tọa độ.",
+    "Compare values with growing bars.",
+    "Start every bar at zero on a common scale. Animate to the source values with labels attached. Verify the longest bar and every final number against the table."
+  ],
+  "motion-animated-counter": [
+    "Đếm đến giá trị đích có đơn vị.",
+    "Count to an exact measured value.",
+    "Use elapsed time to interpolate between two supplied values. Keep digits tabular and units fixed. Check the final frame for rounding or separator errors."
+  ],
+  "motion-active-nav-underline": [
+    "Nối trạng thái điều hướng bằng gạch chân.",
+    "Slide an indicator between active tabs.",
+    "Measure each label after fonts load. Interpolate underline position and width over 180 ms. Check alignment after resizing and rapid switches."
+  ],
+  "caption-active-word-box": [
+    "Đặt nền sau từ đang đọc.",
+    "Track the spoken word with a box.",
+    "Use word timestamps to position a padded rectangle behind the current glyph run. Check line breaks and Vietnamese accents for clipping."
+  ],
+  "caption-active-word-color": [
+    "Đổi màu từ theo lời nói.",
+    "Highlight one spoken word at a time.",
+    "Apply the accent only between word start and end. Restore the base color in pauses. Verify contrast on the brightest background frame."
+  ],
+  "caption-clean-subtitle": [
+    "Chia phụ đề theo cụm nghĩa.",
+    "Break captions at natural phrases.",
+    "Fit each phrase on one or two lines in the safe area. Leave names intact. Watch once at phone size to catch orphan words and rushed cuts."
+  ],
+  "caption-dual-language": [
+    "Tách hai ngôn ngữ theo cấp đọc.",
+    "Pair two languages with one timing track.",
+    "Set the spoken line first and its translation beneath at a smaller size. Sync both to the phrase. Check the longest translation against bottom controls."
+  ],
+  "caption-keyword-emphasis": [
+    "Nhấn một từ khóa trong mỗi ý.",
+    "Emphasize one term per idea.",
+    "Select the noun carrying each claim. Change weight at its spoken onset while reserving final width. Verify that neighboring words never shift."
+  ],
+  "caption-typewriter": [
+    "Gõ chữ theo cụm ký tự hoàn chỉnh.",
+    "Reveal intact graphemes as typing.",
+    "Segment by grapheme, reveal at 12 clusters per second and pause at punctuation. Check accented letters and emoji never appear in pieces."
+  ],
+  "caption-word-bounce": [
+    "Nhún chữ đúng âm tiết nhấn.",
+    "Bounce the stressed word on its beat.",
+    "Scale the active word from 95% to 108% and back over 180 ms around its baseline. Inspect adjacent glyphs for collisions."
+  ],
+  "titles-lower-third": [
+    "Giới thiệu tên và vai trò ở góc dưới.",
+    "Identify a speaker in the lower third.",
+    "Choose the side away from the face. Reveal the name, then role 0.15 s later. Hold long enough to read both and check the subtitle lane."
+  ],
+  "titles-safe-area": [
+    "Giữ chữ khỏi mép cắt và nút ứng dụng.",
+    "Protect text from crops and controls.",
+    "Overlay the target platform mask before layout. Fit the longest heading inside its clear rectangle. Check every aspect ratio with controls visible."
+  ],
+  "titles-typography": [
+    "Phân cấp tiêu đề và nội dung bằng cỡ chữ.",
+    "Build a readable type hierarchy.",
+    "Set a large headline and a secondary line near half its size. Align both on one edge. Check the smallest export for line spacing and accent clearance."
+  ],
+  "audio-ambience": [
+    "Giữ nền phòng liền qua các điểm cắt.",
+    "Bridge dialogue cuts with room tone.",
+    "Loop a clean stretch of room sound with staggered crossfades underneath edits. Listen on headphones for repeated events and sudden floor changes."
+  ],
+  "audio-de-essing": [
+    "Giảm âm xì mà vẫn rõ phụ âm.",
+    "Control harsh sibilants selectively.",
+    "Solo the sibilant band to locate the harsh region, then compress only its peaks. Compare bypassed speech for dulled consonants or a lisp."
+  ],
+  "audio-dialogue-editing": [
+    "Nối câu giữ nhịp thở tự nhiên.",
+    "Edit speech around natural breaths.",
+    "Trim repeated starts, retain the inhale before a long thought and crossfade matching room tone. Listen without picture for chopped endings."
+  ],
+  "audio-ducking": [
+    "Hạ nền lúc có lời dẫn.",
+    "Make space under narration.",
+    "Key the background gain to speech. Start with 4 dB reduction and a 350 ms release. Listen for pumping between syllables and missed opening words."
+  ],
+  "audio-dynamic-range-compression": [
+    "Thu hẹp chênh lệch âm lượng lời.",
+    "Even out a variable voice track.",
+    "Try a 2 to 1 ratio and set the threshold for 3 dB reduction on louder phrases. Loudness-match bypass and verify quiet endings remain natural."
+  ],
+  "audio-foley": [
+    "Đặt tiếng vật liệu đúng khung tiếp xúc.",
+    "Sync a tactile sound with physical contact.",
+    "Record an appropriate surface tap, trim its attack and place the transient on impact. Compare one frame earlier and later to find the tightest sync."
+  ],
+  "audio-impact": [
+    "Nhấn điểm chạm bằng tiếng gọn.",
+    "Give an impact weight and definition.",
+    "Layer a short click over a low thump on the landing frame. Shorten the tail before the next word. Check audibility on a phone speaker."
+  ],
+  "audio-limiter": [
+    "Chặn đỉnh tín hiệu khi xuất.",
+    "Catch isolated output peaks.",
+    "Put a true peak limiter last and set its ceiling to the delivery spec. Recheck the encoded file for overshoot and listen for flattened attacks."
+  ],
+  "audio-loudness-normalization": [
+    "Cân âm lượng toàn chương trình.",
+    "Match a supplied loudness target.",
+    "Measure integrated loudness over the entire cut. Apply the difference as gain, protect true peaks and measure the exported file again."
+  ],
+  "audio-noise-reduction": [
+    "Giảm nhiễu đều ở đoạn thoại.",
+    "Reduce steady noise conservatively.",
+    "Sample a speech-free noise floor. Apply a light reduction and listen to the removed signal. Back off if it contains consonants or breath detail."
+  ],
+  "color-color-balance": [
+    "Khử ám màu trên vùng trung tính.",
+    "Neutralize an unwanted tint.",
+    "Sample a known gray surface and align its RGB channels before styling. Check whites and skin in a second frame under the same light."
+  ],
+  "color-day-for-night": [
+    "Giả ánh trăng từ cảnh ban ngày.",
+    "Turn daylight into a moonlit scene.",
+    "Lower midtones, cool the shadows and isolate the sky for extra darkening. Keep practical lights warm. Inspect bright reflections for daylight clues."
+  ],
+  "color-histogram": [
+    "Đọc phân bố sáng trước khi chỉnh.",
+    "Inspect tonal distribution before grading.",
+    "Compare histograms of the darkest and brightest shots. Adjust the exposure pivot and inspect endpoint spikes against actual image detail."
+  ],
+  "color-lut": [
+    "Thử bảng màu đúng không gian đầu vào.",
+    "Apply a lookup table in its intended space.",
+    "Transform footage to the expected input space, apply the LUT once and compare a neutral reference. Check for crushed shadows and double contrast."
+  ],
+  "color-monochrome": [
+    "Dùng độ sáng để tách màu trong ảnh đen trắng.",
+    "Separate tones in monochrome.",
+    "Mix channels while watching the subject against the background. Adjust weights until similar hues separate. Inspect faces and noisy shadows at full size."
+  ],
+  "color-saturation": [
+    "Kiểm soát độ rực theo vùng màu.",
+    "Restrain overly vivid hues.",
+    "Raise saturation gently, isolate the first hue to lose detail and reduce it locally. Verify textured reds retain folds and edges."
+  ],
+  "color-secondary-grading": [
+    "Chỉnh riêng một vùng màu.",
+    "Grade a selected hue independently.",
+    "Key a hue range, soften the matte and track the selection. View the mask through motion to catch spill or holes before applying the correction."
+  ],
+  "color-shot-matching": [
+    "Đồng nhất màu giữa hai góc quay.",
+    "Match adjacent camera angles.",
+    "Choose a reference still. Match black level, midtone exposure and neutral balance in order. Alternate the shots quickly to detect jumps."
+  ],
+  "color-vectorscope": [
+    "Kiểm tra hướng và độ bão hòa màu.",
+    "Compare hue distribution on a vectorscope.",
+    "Isolate a known brand swatch and compare its trace to the supplied reference. Correct hue before saturation and verify against the full shot."
+  ],
+  "color-waveform": [
+    "Đối chiếu độ sáng theo vị trí ngang.",
+    "Read exposure across a waveform.",
+    "Find the brightest subject detail on the waveform. Shape the highlights to fit the delivery range while retaining texture. Check the darkest frame too."
+  ],
+  "editorial-180-degree-rule": [
+    "Giữ hướng nhìn qua các góc quay.",
+    "Maintain screen direction across angles.",
+    "Draw an axis through the two speakers. Place both cameras on one side and cut between them. Confirm the speakers face opposite edges."
+  ],
+  "editorial-continuity-editing": [
+    "Khớp trạng thái đồ vật giữa các cảnh.",
+    "Preserve object state across a cut.",
+    "Mark hand position, object angle and fill level in the outgoing frame. Match the incoming take and compare frame pairs for jumps."
+  ],
+  "editorial-cut-in": [
+    "Đưa chi tiết quan trọng lên cận cảnh.",
+    "Cut closer to reveal a detail.",
+    "Establish the whole object, cut to its control at the moment of use and return after the response. Verify the control stays on the same side."
+  ],
+  "editorial-elliptical-editing": [
+    "Rút ngắn quy trình bằng trạng thái trước và sau.",
+    "Compress a process through state changes.",
+    "Show preparation, one decisive action and the finished result from a repeated angle. Check a muted viewer can infer the omitted step."
+  ],
+  "editorial-long-take": [
+    "Dẫn mắt trong một cú máy liên tục.",
+    "Stage a sequence without cuts.",
+    "Block three attention points in depth. Transfer focus through actor movement and let the camera settle at each beat. Check for dead pauses."
+  ],
+  "editorial-shot-reverse-shot": [
+    "Đổi góc thoại theo phản ứng.",
+    "Cut between speakers on reactions.",
+    "Pair matched eyelines and similar framing. Cut to the listener before the answer. Check gaze height and shoulder continuity."
+  ],
+  "edit-broll-overlay": [
+    "Chèn cảnh minh họa đúng ý lời dẫn.",
+    "Cover narration with a relevant insert.",
+    "Mark the concrete noun in the narration. Bring its visual example in just before the word and return to the presenter after the action. Verify lip sync on return."
+  ],
+  "edit-face-blur": [
+    "Che mặt xuyên suốt chuyển động.",
+    "Maintain a tracked privacy mask.",
+    "Track an expanded face mask and obscure the full region. Inspect every frame, including occlusions and reflections. Hold export if identity is visible."
+  ],
+  "edit-end-screen": [
+    "Dành nhịp cuối cho hành động kế tiếp.",
+    "Reserve the final beat for a next step.",
+    "Clear the composition, hold one action and leave room for the platform overlay. Test the last two seconds at phone size."
+  ],
+  "pacing-rhythm": [
+    "Điều chỉnh độ dài cảnh theo ý chính.",
+    "Vary shot duration around a key idea.",
+    "Try two short setup shots and a payoff held twice as long. Play muted to confirm the payoff registers before cutting away."
+  ],
+  "compositing-alpha-compositing": [
+    "Ghép lớp trong suốt không viền.",
+    "Composite clean transparent edges.",
+    "Match straight or premultiplied alpha to the source before blending. Inspect the result on both black and white for dark halos."
+  ],
+  "compositing-blend-mode": [
+    "Ghép lớp sáng hoặc lớp bóng theo nền.",
+    "Blend a light pass into a base plate.",
+    "Use screen for a light texture over black. Adjust opacity against the base and check that neutral blacks and specular detail survive."
+  ],
+  "compositing-text-behind-object": [
+    "Cho chữ đi sau chủ thể.",
+    "Occlude typography behind a moving subject.",
+    "Place type between the background and a tracked foreground cutout. Refine hair edges and verify the key word remains readable during overlap."
+  ],
+  "compositing-matte": [
+    "Tách chủ thể bằng mặt nạ.",
+    "Refine a moving subject matte.",
+    "Build the core mask first, then soften edge detail separately. Check the alpha view for holes and the composite for flicker."
+  ],
+  "threed-depth-map": [
+    "Chia lớp theo khoảng cách máy quay.",
+    "Use depth to control atmospheric falloff.",
+    "Normalize near and far distances and apply haze only beyond the subject. Check foreground edges for halos and inverted depth."
+  ],
+  "threed-pbr": [
+    "Phân biệt chất liệu bằng độ nhám và tính kim loại.",
+    "Build physically based material contrasts.",
+    "Compare a polished metal rim and rough ceramic body under one rotating softbox. Verify reflection width changes correctly and the ceramic stays dielectric."
+  ],
+  "threed-normal-mapping": [
+    "Tạo vân bề mặt không tăng số mặt lưới.",
+    "Add fine surface relief with normals.",
+    "Load a tangent-space normal map as non-color data. Sweep a side light over the surface. Check that raised marks stay raised across UV seams."
+  ],
+  "threed-ray-tracing": [
+    "Dùng phản xạ để diễn tả hình khối.",
+    "Trace reflections across a curved surface.",
+    "Place a long softbox outside the camera view. Render a reflection pass with increasing samples. Inspect dark corners for fireflies and temporal shimmer."
+  ],
+  "vfx-ambient-occlusion": [
+    "Cố định vật thể bằng bóng tiếp xúc.",
+    "Ground objects with contact shading.",
+    "Limit occlusion radius to the scale of the joints. Blend lightly under contact areas. Toggle the pass and check that open surfaces stay clean."
+  ],
+  "vfx-3d-object-integration": [
+    "Ghép vật thể vào cảnh quay thật.",
+    "Integrate a rendered prop into footage.",
+    "Match lens, horizon and light direction to the plate. Render a shadow catcher and match grain. Scrub the ground contact for sliding."
+  ],
+  "story-animatic": [
+    "Kiểm tra nhịp bằng bản dựng thô.",
+    "Test timing with storyboard panels.",
+    "Assign each panel an action and duration. Assemble at target frame rate with scratch narration. Flag panels where speech outruns the drawing."
+  ],
+  "story-call-to-action": [
+    "Kết bằng một hành động cụ thể.",
+    "Close with one concrete action.",
+    "Choose one verb and one destination. Display them together after the benefit. Verify the destination is accurate and the phrase fits one breath."
+  ],
+  "story-cold-open": [
+    "Đặt tình huống trước tiêu đề.",
+    "Open on an unresolved event.",
+    "Show a striking action in progress, pause before its consequence and introduce the title briefly. Return to the same action and resolve it."
+  ],
+  "story-flashback": [
+    "Gợi lại sự kiện qua chi tiết chung.",
+    "Enter a memory through a shared detail.",
+    "Match a present-day object to its earlier state. Establish the time change in one shot and return through the same object. Test chronology without narration."
+  ],
+  "story-foreshadowing": [
+    "Gài chi tiết sẽ trở lại ở đoạn kết.",
+    "Plant a visual clue for a later payoff.",
+    "Show a distinctive prop briefly in the opening. Repeat its shape at the reveal with a tighter crop. Check that the second appearance explains the first."
+  ],
+  "story-hook": [
+    "Nêu ngay vấn đề bằng hình ảnh.",
+    "Show the problem in the opening beat.",
+    "Start with an observable failure and a concise question. Demonstrate the answer before the close. Check that the opening promise matches the result."
+  ],
+  "story-mood-board": [
+    "Chốt bảng màu và ngôn ngữ hình.",
+    "Define a visual direction before production.",
+    "Collect cleared references for palette, light and texture. Extract one rule from each. Render one test frame and compare it against all three rules."
+  ],
+  "format-explainer-video": [
+    "Giải thích một khái niệm mỗi cảnh.",
+    "Explain a concept through one changing example.",
+    "State a question, demonstrate a single cause and show its effect on the same diagram. Hide the narration and check that the change remains understandable."
+  ],
+  "delivery-aspect-ratio": [
+    "Đổi tỷ lệ mà giữ trọng tâm.",
+    "Reframe for a second aspect ratio.",
+    "Mark the focal point in every shot. Recompose the wide master into portrait and relocate captions. Inspect edges at the widest gesture."
+  ],
+  "delivery-bit-rate": [
+    "Chọn mức nén qua cảnh khó nhất.",
+    "Choose a bitrate using a stress clip.",
+    "Encode a five-second sequence of motion and fine texture at three rates. Compare at native size and choose the smallest version without visible blocking."
+  ],
+  "delivery-h264": [
+    "Xuất bản phát thử tương thích.",
+    "Check an H.264 review export.",
+    "Encode an MP4 review copy with H.264 and the requested frame rate. Decode it on the target device and check seeking, color and end sync."
+  ],
+  "delivery-master-file": [
+    "Giữ bản gốc chất lượng cao để tái xuất.",
+    "Preserve a high-quality master.",
+    "Export at timeline resolution and frame rate using the agreed master codec. Record duration and channel layout. Compare first and last picture frames to the edit."
+  ],
+  "delivery-quality-control": [
+    "Kiểm tra bản xuất trước khi bàn giao.",
+    "Inspect the actual delivery file.",
+    "Decode the complete export. Compare duration, dimensions and frame rate to the brief. Review cuts, captions, true peaks and the final frame before delivery."
+  ],
+  "edit-long-to-shorts": [
+    "Tách đoạn dọc có đủ ngữ cảnh từ video dài.",
+    "Extract a self-contained short from a longer edit.",
+    "Mark one question and its complete answer. Start on the question, retain necessary qualifiers and end on a concrete result. Check the excerpt against the original meaning."
+  ],
+  "edit-reframe-vertical": [
+    "Bám điểm nhìn khi đổi sang khung dọc.",
+    "Follow the focal point in a portrait crop.",
+    "Create a 9:16 crop and keyframe its center only when the speaker moves out of the middle third. Check hand gestures and avoid jitter between words."
+  ],
+  "edit-thumbnail": [
+    "Chọn hình bìa đọc được ở kích thước nhỏ.",
+    "Choose a cover that reads at small size.",
+    "Compare three sharp frames at 160 pixels wide. Pick the clearest silhouette with room for a short title. Verify the image represents an actual moment in the video."
+  ],
+  "edit-punch-in": [
+    "Cắt gần để nhấn một câu quan trọng.",
+    "Punch in on the key phrase.",
+    "Cut from the original frame to a 115% crop at the first stressed word. Keep the eyes at the same height. Check source resolution and return on a natural pause."
+  ],
+  "edit-translate-subtitles": [
+    "Chuyển ngữ theo thời lượng từng câu.",
+    "Fit translated captions to their spoken duration.",
+    "Preserve names, measurements and sentence meaning. Reflow the translation within its cue and preview the fastest line. Check the language switch retains timecodes."
+  ],
+  "edit-speaker-stack": [
+    "Xếp hai người nói trong khung dọc.",
+    "Stack two speakers in a vertical frame.",
+    "Place each face in a separate half with aligned eyelines. Keep the active speaker identifiable and reserve one shared subtitle lane. Verify neither chin is cropped."
+  ],
+  "edit-retake-selection": [
+    "Chọn lần quay theo độ rõ và tính liên tục.",
+    "Choose between takes using continuity.",
+    "Compare the same phrase across takes for accuracy, focus and gaze. Match the selected take to both adjacent shots and listen for room tone changes."
+  ],
+  "story-shot-list": [
+    "Chia kịch bản thành cú máy có mục đích.",
+    "Turn a script into a practical shot list.",
+    "Assign each beat a subject, framing, camera move, duration and transition. Add one insert for the hardest cut. Verify the planned durations fit the brief."
+  ],
+  "story-storyboard": [
+    "Thể hiện quan hệ không gian bằng khung truyện.",
+    "Sketch framing and action before production.",
+    "Draw the start and end poses of every shot on the delivery aspect ratio. Mark movement separately from camera travel. Read the boards in order to catch axis changes."
+  ],
+  "story-visual-metaphor": [
+    "Giải thích ý trừu tượng bằng thay đổi cụ thể.",
+    "Express an abstract claim through physical change.",
+    "Choose one object whose behavior mirrors the claim. Show its initial state, intervention and result. Ask whether the visual implies a stronger claim than the evidence."
+  ],
+  "story-motif": [
+    "Lặp hình ảnh với ý nghĩa thay đổi.",
+    "Repeat a visual motif with changing meaning.",
+    "Introduce a simple shape, repeat it in a different material at the midpoint and resolve it in the final shot. Check its contour remains recognizable."
+  ],
+  "animation-follow-through": [
+    "Cho bộ phận phụ theo đà sau khi dừng.",
+    "Let attached parts trail the main motion.",
+    "Stop the torso on the landing frame. Let the sleeve continue for three frames and settle on a smaller return arc. Check the attachment point never detaches."
+  ],
+  "animation-staging": [
+    "Phân tách dáng để hành động dễ đọc.",
+    "Stage the main gesture in silhouette.",
+    "Turn the character until the active hand clears the torso. Dim background activity during the gesture. Check recognition in a flat black silhouette pass."
+  ],
+  "animation-inverse-kinematics": [
+    "Khóa bàn chân trong pha chịu lực.",
+    "Plant the foot through the support phase.",
+    "Pin the foot target from heel strike to toe lift. Set a knee pole and move the pelvis through the step. Check for sliding feet and sudden knee flips."
+  ],
+  "transition-cut-on-beat": [
+    "Cắt cảnh theo điểm nhấn tiết tấu.",
+    "Land the incoming frame on a rhythmic accent.",
+    "Mark three transients in the supplied track. Put the strongest visual change on the third, then compare cuts one frame early and late. Keep the version with the clearest impact."
+  ],
+  "transition-dip-to-black": [
+    "Ngắt chương bằng một nhịp tối.",
+    "Separate chapters with a short dark beat.",
+    "Fade the first image to black over eight frames at 24 fps. Hold for four, then lift the next shot over eight. Inspect the dark gradient for banding."
+  ],
+  "transition-bento-panel-transition": [
+    "Mở một ô trong lưới thành cảnh toàn màn hình.",
+    "Expand a grid panel into the next scene.",
+    "Measure the selected tile and animate its bounds to the viewport over 0.45 s. Keep its focal point registered as adjacent panels exit. Check for seams at full coverage."
+  ]
+}

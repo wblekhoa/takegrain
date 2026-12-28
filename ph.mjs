@@ -7,6 +7,7 @@ import {APP,connect,createDraft,init,profile,trusted,workspace} from './workspac
 import {styleCommand,readLearned} from './tooling/video/learn-style.mjs';
 import {syncStyles} from './tools/style-sources.mjs';
 import {catalog} from './tools/catalog.mjs';
+import {audit,techniquePrompts} from './tools/resource-quality.mjs';
 import {duplicates} from './tools/data-audit.mjs';
 import {channels} from './tools/channels.mjs';
 import {runCli} from './tooling/production-house/cli.mjs';
@@ -19,7 +20,7 @@ function run(file,flags) {
 }
 try {
   switch(action){
-    case 'help': case '--help': console.log('TakeGrain · README.md · docs/AI.md\nopen | doctor [--check] | init [--empty] | use <absolute folder> | list --summary | new <slug> <title> | sources status|enable|sync|disable | style list|suggest|show|mix|learn | find <text> | duplicates [--deep] | channels overview|example|review|list|profile|draft|import|track|sync|cancel|approve|schedule|reconcile | guide | serve');break;
+    case 'help': case '--help': console.log('TakeGrain · README.md · docs/AI.md\nopen | doctor [--check] | init [--empty] | use <absolute folder> | list --summary | new <slug> <title> | sources status|enable|sync|disable | style list|suggest|recipe|show|mix|learn | resources audit | find <text> [--with-prompt] [--min-level 1-5] [--offset n] [--limit n] | duplicates [--deep] | channels overview|example|review|list|profile|draft|import|track|sync|cancel|approve|schedule|reconcile | guide | serve');break;
     case 'guide': console.log(fs.readFileSync(path.join(APP,'docs',args[0]==='channels'?'COMMUNICATIONS.md':'AI.md'),'utf8'));break;
     case 'init': {
       if(args.length && (args.length!==1 || args[0]!=='--empty')) throw Error('init [--empty]');
@@ -63,6 +64,13 @@ try {
       break;
     }
     case 'style': print(await styleCommand(workspace(),args));break;
+    case 'resources': {
+      if(args.length!==1 || args[0]!=='audit') throw Error('resources audit');
+      const root=workspace({initialize:false});
+      if(!root) throw Error('Run node ph.mjs init first.');
+      print(audit(catalog(root,readLearned(root)),root,techniquePrompts(root)));
+      break;
+    }
     case 'find':run('tooling/video/find.mjs',args);break;
     case 'open':run('tooling/production-house/open.mjs',args);break;
     case 'channels':print(await channels(workspace(),args));break;

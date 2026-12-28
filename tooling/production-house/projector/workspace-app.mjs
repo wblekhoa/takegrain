@@ -454,7 +454,7 @@ async function restoreRoute(force = false) {
     try {
       const result = await api('/__production-house/workspace?' + new URLSearchParams({ id: key }));
       if (requestId !== loadId) return;
-      workspace = localizeWorkspace(result.workspace); events = result.events; eventStore = result.eventStore ?? null; productionKey = key;
+      workspace = localizeWorkspace(result.workspace); workspace.linkedPosts=result.linkedPosts; events = result.events; eventStore = result.eventStore ?? null; productionKey = key;
       auditState = result.audit ?? null; decisionInbox = result.decisionInbox ?? null; videoStatus = result.videoStatus ?? null;
       $('item-search').value = '';
       status(t('Items: {0} · links: {1} · read at {2}', workspace.items.length, workspace.edges.length, new Date(result.refreshedAt).toLocaleTimeString(locale)), false, true);
@@ -679,7 +679,9 @@ function documentViewer(item) {
   if (item.path === workspace?.constraints?.script) doc.append(node('p', t('Script as declared in the source · this is not a new approval in TakeGrain.'), 'muted'));
   const text = item.text ?? t('No text content.');
   if (/\.md$/i.test(item.path)) {
-    const { body, headings } = markdownReader(text);
+    // PH-UI-001. Hide catalog metadata in the reading view of bundled guides only.
+    const readable = item.path.startsWith('docs/') ? text.replace(/^---\r?\nid: production-house-[\s\S]*?\r?\n---\r?\n/, '') : text;
+    const { body, headings } = markdownReader(readable);
     doc.append(node('p', t('Simplified reading view. HTML, images and embedded links do not run or load.'), 'muted'));
     let toc = null;
     if (headings.length > 1) {
@@ -1535,7 +1537,7 @@ function renderOverview() {
     fetch(brandIconsEndpoint, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(data => { overviewLogos = new Set(data?.platforms ?? []); if (view === 'overview') renderOverview(); }).catch(() => {});
   }
   const kit = postKit({ document, logos: overviewLogos ?? new Set() });
-  const posts = (workspace.publishing?.posts ?? []).filter(p => p.state !== 'rejected').map(overviewPost);
+  const posts = [...(workspace.publishing?.posts ?? []),...(workspace.linkedPosts ?? [])].filter(p => p.state !== 'rejected').map(overviewPost);
   const detail = createPostDetail({ document, logos: overviewLogos ?? new Set(), feedback: p => postNote({ ...p, productionId: workspace.production.ownerPath }),
     // After a move the page is read again; the same post's detail reopens so the result stays in front of the owner.
     movePost: null, onEdited: async () => { overviewReopen = detail.openKey; try { await restoreRoute(true); } finally { overviewReopen = null; } },
@@ -1622,8 +1624,13 @@ function renderOverview() {
   const postsCard = phCard(t('Posts and captions'), t('Click a post to read and copy it. Schedule new ones in Channels.'), 'overview-posts'); postsCard.card.id = 'overview-posts';
   const pub = workspace.publishing;
   if (posts.length) postsCard.heading.append(node('span', String(posts.length), 'ph-badge'));
-  if (!pub) postsCard.body.append(node('p', t('This video has no posting plan yet.'), 'ph-empty'));
-  else if (pub.error) postsCard.body.append(node('p', t('Could not read the posting plan ({0}).', pub.error), 'note-box'));
+  if (workspace.production.ownerPath.startsWith('projects/local/')) {
+    const project=workspace.production;
+    postsCard.actions.append(button(t('Plan a post'),()=>openChannels(api,()=>restoreRoute(true),project)));
+  }
+  if (workspace.linkedPosts===null) postsCard.body.append(node('p',t('Could not read linked posts.'),'muted'));
+  else if (!pub && !posts.length) postsCard.body.append(node('p', t('This video has no posting plan yet.'), 'ph-empty'));
+  else if (pub?.error) postsCard.body.append(node('p', t('Could not read the posting plan ({0}).', pub.error), 'note-box'));
   else if (!posts.length) postsCard.body.append(node('p', t('The posting plan has no posts yet.'), 'ph-empty'));
   else {
     const rows = node('ul', undefined, 'schedule-list');
@@ -1757,6 +1764,80 @@ for (const g of LIBRARY_GROUPS) $('library-group-' + g.id).addEventListener('cli
   location.hash = routeHash(route).slice(1);
 });
 const scheduleCalendar = createScheduleCalendar({ root: $('schedule-view'), sidebar: $('schedule-sidebar'), headerControls: $('library-header-controls'), document, onNavigate: hash => { location.hash = hash; },  feedback: p => postNote(p), recheck: (count, after) => recheckControl(count, { after }) });
+// PH-DATA-001. No file leaves the loopback server. A draft starts only after the user picks a channel and time.
+function setupVideoImport() {
+  const area=$('video-import'),input=node('input'),copy=node('div'),actions=node('div',undefined,'button-row');
+  input.type='file';input.accept='video/mp4,.mp4';input.hidden=true;
+  const message=node('p',t('MP4 up to 4 GiB. A copy stays in your data folder.'),'muted');
+  message.setAttribute('role','status');
+  const choose=leadIcon(button(t('Choose video'),()=>input.click()),'plus');
+  const title=node('strong',t('Drop a video to create a project'));
+  copy.append(title,message);
+  actions.append(choose);
+  area.append(copy,input,actions);
+  async function upload(files){
+    if(choose.disabled)return;
+    const file=files[0];
+    actions.replaceChildren(choose);
+    title.textContent=t('Drop a video to create a project');
+    if(files.length!==1||!file?.name.toLowerCase().endsWith('.mp4')){
+      message.textContent=t('Choose one MP4 file at a time.');return;
+    }
+    if(!file.size||file.size>4*1024**3){
+      message.textContent=t('Choose a nonempty MP4 up to 4 GiB.');return;
+    }
+    choose.disabled=true;
+    area.setAttribute('aria-busy','true');
+    message.textContent=t('Checking the video…');
+    let saved=false;
+    try {
+      const player=node('video'),url=URL.createObjectURL(file);
+      player.preload='metadata';player.muted=true;
+      try {
+        await new Promise((resolve,reject)=>{
+          const fail=()=>reject({code:'invalid_mp4'}),timer=setTimeout(fail,20000);
+          player.onloadedmetadata=()=>{clearTimeout(timer);player.videoWidth && player.videoHeight ? resolve() : fail();};
+          player.onerror=()=>{clearTimeout(timer);fail();};
+          player.src=url;
+        });
+      } finally {player.onloadedmetadata=player.onerror=null;player.removeAttribute('src');player.load();URL.revokeObjectURL(url);}
+      message.textContent=t('Copying {0} to this computer…',file.name);
+      const {token}=await api('/__production-house/workspace-session');
+      const result=await api('/__production-house/import-video',{method:'POST',headers:{
+        'content-type':'video/mp4','x-video-name':encodeURIComponent(file.name),'x-ph-review-token':token
+      },body:file});
+      saved=true;
+      await loadCatalog();
+      const project=catalog.find(p=>p.ownerPath===result.ownerPath);
+      if(!project)throw Error();
+      title.textContent=result.duplicate?t('Already imported · {0}',result.title):t('Imported · {0}',result.title);
+      const facts=[formatText(result.format),result.format.ratio,t('{0} seconds',result.durationSeconds)].join(' · ');
+      message.textContent=facts;
+      const open=()=>{location.hash=new URLSearchParams({production:project.key,view:'overview'}).toString();};
+      const plan=()=>openChannels(api,()=>restoreRoute(true),{...project,facts});
+      actions.prepend(button(t('Open project'),open),button(t('Plan a post'),plan,'button primary'));
+      if(!result.duplicate && !$('catalog-view').hidden && !document.querySelector('dialog[open]'))plan();
+    } catch(error) {
+      message.textContent=saved?t('Video saved. Refresh All videos to see it.'):
+        error.code==='invalid_mp4'?t('Cannot read this video. Try a standard H.264 MP4.'):
+        error.code==='import_busy'?t('Another import is running. Try again shortly.'):
+        error.code==='project_conflict'?t('The project already exists but its files changed. Check it before importing again.'):
+        t('Import failed. Check free space and refresh before retrying.');
+    } finally {choose.disabled=false;area.removeAttribute('aria-busy');}
+  }
+  input.onchange=()=>{if(input.files.length)void upload([...input.files]);input.value='';};
+  const view=$('catalog-view');
+  for(const event of ['dragover','drop'])document.addEventListener(event,e=>{
+    if(view.hidden||!e.dataTransfer?.types.includes('Files'))return;
+    e.preventDefault();
+    if(document.querySelector('dialog[open]'))return;
+    if(event==='dragover'){area.dataset.drag='on';e.dataTransfer.dropEffect='copy';}
+    else {delete area.dataset.drag;void upload([...e.dataTransfer.files]);}
+  });
+  document.addEventListener('dragleave',e=>{if(!e.relatedTarget)delete area.dataset.drag;});
+}
+setupVideoImport();
+
 $('channels-open').addEventListener('click', () => openChannels(api, () => restoreRoute(true)));
 // Feedback basket (MF-PUB-045, owner 2026-11-11): notes on posts and videos, copied as one prompt for an AI. One basket
 // for the whole app, saved in the server's queue (MF-PUB-051) or, without one, kept in this browser. Lazy for the same reason as the editor: an older server answers 404 and PH

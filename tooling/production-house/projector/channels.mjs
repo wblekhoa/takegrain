@@ -22,7 +22,7 @@ const errorText=message=>{
   return row?t('Row {0} · {1}',row[1],dataText(row[2])):dataText(message);
 };
 
-export function openChannels(api,after){
+export function openChannels(api,after,video=null){
   const last=document.querySelector('#channel-dialog');if(last?.open)return;last?.remove();
   const dialog=el('dialog','','ds-dialog'),heading=el('h2',t('Channels'),'ds-dialog__title'),bar=el('div','','ds-toolbar ds-dialog__header');
   dialog.dataset.size='lg';
@@ -45,6 +45,7 @@ export function openChannels(api,after){
         dirty=true;
         const result=await call({...input,channel});
         if(input.action==='profile')channel=result.id;
+        if(input.action==='draft')video=null;
         note=result.added!=null?t('Rows added: {0} · duplicates skipped: {1}', result.added, result.skipped||0):
           result.checked!=null?plural(result.checked, 'Matched {0} post', 'Matched {0} posts'):labels[result.status]||t('Saved on this computer.');
       }
@@ -73,7 +74,7 @@ export function openChannels(api,after){
     return {form,save};
   }
   function profile(c){
-    const {form,save}=formFor('profile',t('Save channel'),'improve');
+    const {form,save}=formFor('profile',t('Save channel'),video?'write':'improve');
     const group=title=>{
       const box=el('fieldset');box.append(el('legend',title));form.append(box);return box;
     };
@@ -106,11 +107,12 @@ export function openChannels(api,after){
   function render(tab,edit){
     body.replaceChildren();
     const c=model.profile;
+    if(video)body.append(el('strong',t('Planning a post for {0}. The video stays on this computer.',video.title)),el('p',video.facts||video.ownerPath,'muted'));
     if(!c){body.append(el('p',t('Add your first channel to plan posts, measure results and prepare content for AI.')));profile();return;}
     const nav=el('nav','','ds-chip-group'),switcher=el('select');
     switcher.setAttribute('aria-label',t('Selected channel'));
     for(const v of model.profiles)switcher.append(new Option(v.id,v.id));
-    switcher.value=c.id;switcher.onchange=()=>{channel=switcher.value;run(null,'improve');};
+    switcher.value=c.id;switcher.onchange=()=>{channel=switcher.value;run(null,video?'write':'improve');};
     const top=el('div','','ds-toolbar');top.append(switcher,leadIcon(button(t('Add channel'),()=>render('add')), 'plus'),el('span',providerNames[c.provider]+' · '+c.timeZone,'muted'));
     for(const [name,label] of Object.entries(tabNames)){
       const b=button(label,()=>{status.textContent='';render(name);});b.className='ds-chip';b.setAttribute('aria-pressed',String(tab===name));nav.append(b);
@@ -132,7 +134,12 @@ export function openChannels(api,after){
     }
     if(tab==='write'){
       const {form,save}=formFor('draft',t('Save draft'),'posts');
-      field(form,'title',t('Post name'));field(form,'topic',t('Topic'));
+      const project=edit?edit.videoProject:video?.ownerPath;
+      if(project){
+        const link=el('input');link.name='videoProject';link.type='hidden';link.value=project;form.append(link);
+        if(c.provider==='buffer')form.append(el('p',t('Buffer needs a public HTTPS video URL before sending. Linking a project does not upload it.'),'muted'));
+      }
+      field(form,'title',t('Post name'),edit?'':video?.title);field(form,'topic',t('Topic'));
       field(form,'surface',t('Format'),'feed');field(form,'at',t('Post time with UTC offset')).placeholder='2027-01-10T09:00+07:00';
       field(form,'caption',t('Content'),'','textarea');field(form,'media',t('Public HTTPS video (optional)'),'','url',false);
       if(edit){
@@ -151,12 +158,15 @@ export function openChannels(api,after){
         const main=el('div','','ds-card__body'),actions=el('div','','ds-toolbar');
         const perform=(action,extra={})=>run({action,id:p.id,proof:p.proof,...extra},tab);
         main.append(el('strong',p.title),el('p',p.local+' · '+p.surface+' · '+labels[p.status],'muted'));
+        if(p.videoProject)main.append(el('p',t('Linked project · {0}',p.videoProject.split('/').pop()),'muted'));
         if(p.caption)main.append(el('p',p.caption,'channel-caption'));
         if(p.media)main.append(el('p',p.media));
         if(p.remoteId)main.append(el('p',t('Post ID: {0}', p.remoteId)));
         if(p.status==='draft')actions.append(leadIcon(button(t('Approve on this computer'),()=>perform('approve')), 'check'));
         if(['draft','approved'].includes(p.status))actions.append(leadIcon(button(t('Edit text and time'),()=>render('write',p)), 'edit'),button(t('Cancel plan'),()=>perform('cancel')));
-        if(p.status==='approved'&&c.provider==='buffer'){
+        if(p.status==='approved'&&c.provider==='buffer'&&p.videoProject&&!p.media)
+          main.append(el('p',t('Buffer needs a public HTTPS video URL before sending. Linking a project does not upload it.')));
+        else if(p.status==='approved'&&c.provider==='buffer'){
           main.append(el('p',t('Buffer channel: {0} · {1}', p.remoteName, c.externalId)));
           actions.append(leadIcon(button(t('Schedule in Buffer'),()=>{
             if(confirm([t('Send this post to Buffer?'),p.remoteName,c.externalId,p.local,c.timeZone,p.caption,p.media].join('\n')))perform('schedule',{confirm:p.id});
@@ -178,5 +188,5 @@ export function openChannels(api,after){
       try{await navigator.clipboard.writeText(advice+'\n'+JSON.stringify(i.comparisons));status.textContent=t('Copied.');}catch{status.textContent=t('Select the text and copy it yourself.');}
     }), 'copy'));
   }
-  run(null,'improve');
+  run(null,video?'write':'improve');
 }

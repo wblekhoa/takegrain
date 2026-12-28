@@ -126,6 +126,12 @@ async function libraryLayout(page) {
   await search.fill('quán cà phê ấm cúng');
   await page.locator('.mix-choice').getByText('Fits because').first().waitFor();
   assert.equal(await choices.getByText('Fits because').count(),3);
+  await page.locator('.brief-recipe summary').click();
+  assert.match(await page.locator('.brief-recipe').innerText(),/Watercolor/i);
+  await page.getByRole('button',{name:'Add recipe to mixer'}).click();
+  assert.match(await page.getByLabel('Mixed prompt').inputValue(),/quán cà phê ấm cúng/);
+  await page.getByRole('button',{name:'Clear all',exact:true}).click();
+  console.log('PASS brief recipe to mixer');
   await page.getByRole('button',{name:'Show more suggestions'}).click();
   assert.ok(await choices.count()>3);
   assert.ok(await choices.nth(3).locator('.knowledge-title').evaluate(el=>el===document.activeElement));
@@ -153,6 +159,7 @@ async function language(page) {
   await page.waitForFunction(()=>document.documentElement.lang==='vi');
   await page.locator('.inventory-row').first().waitFor();
   assert.equal(await title.innerText(),'Kho có gì');
+  assert.equal(await page.locator('.resource-quality h2').innerText(),'Chất lượng tài nguyên');
   assert.equal(await say('vi').getAttribute('aria-pressed'),'true');
   await page.setViewportSize({width:375,height:800});
   assert.ok(await say('en').isVisible());
@@ -194,6 +201,20 @@ async function explore(page,base) {
   await page.locator('#stock-open').click();
   await page.locator('.inventory-row').first().waitFor();
   await layout(page,'inventory','.inventory-row');
+  // PH-DATA-002. Follow both shortcuts and inspect a potential duplicate without changing any data.
+  assert.equal(await page.locator('.quality-level').count(),5);
+  await page.locator('.quality-review summary').click();
+  await page.locator('.quality-option').first().click();
+  await page.locator('.knowledge-detail').waitFor();
+  await page.keyboard.press('Escape');
+  for(const kind of ['technique','style']){
+    await page.locator('.quality-link[href*="kind='+kind+'&"]').click();
+    await page.locator('.knowledge-results .knowledge-title').first().waitFor();
+    assert.match(page.url(),/ready=prompt/);
+    await page.goBack();
+    await page.locator('.resource-quality').waitFor();
+  }
+  console.log('PASS quality dashboard, review and prompt filters');
   assert.match(await page.locator('.inventory-empty').innerText(),/Showcase/);
   const shelves=await page.locator('.inventory-row strong').evaluateAll(s=>s.map(x=>x.firstChild.textContent+', '+x.lastChild.textContent+(x.lastChild.textContent==='1'?' item':' items')));
   // a group opens its library with that chip pressed and the same number
@@ -516,6 +537,48 @@ async function exercise(page,base) {
   assert.equal(await page.evaluate(()=>document.activeElement.id),'channels-open');
 }
 
+async function exerciseImport(browser,site){
+  const p=await browser.newPage({reducedMotion:'reduce',viewport:{width:1440,height:900}});
+  p.setDefaultTimeout(5500);
+  const errors=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.route('**/*',r=>r.request().url().startsWith(site+'/')?r.continue():r.abort());
+  await p.goto(site+'/takegrain#catalog');
+  const area=p.locator('#video-import'),form=p.locator('#channel-dialog form');
+  await area.locator('button').first().waitFor();
+  const file={name:'Cà phê.mp4',mimeType:'video/mp4',buffer:fs.readFileSync('examples/projects/demo/pop/output/POP.mp4')};
+  const input=await p.evaluateHandle(()=>document.body.appendChild(Object.assign(document.createElement('input'),{type:'file'})));
+  await input.asElement().setInputFiles(file);
+  const transfer=await input.evaluateHandle(el=>{
+    const d=new DataTransfer();d.items.add(el.files[0]);el.remove();return d;
+  });
+  await area.dispatchEvent('drop',{dataTransfer:transfer});
+  const fill=async values=>{
+    for(const [name,value] of Object.entries(values))await form.locator('[name='+name+']').fill(value);
+    await form.locator('[type=submit]').click();
+  };
+  await fill({account:'garden',audience:'Artists',goal:'Reach',pillars:'Coffee'});
+  assert.equal(await form.locator('[name=title]').inputValue(),'Cà phê');
+  await fill({topic:'Roast',caption:'A cup',at:new Date(Date.now()+86400000).toISOString()});
+  await form.waitFor({state:'hidden'});
+  await p.keyboard.press('Escape');
+  await area.locator('input').setInputFiles(file);
+  await area.getByText(/Already imported/).waitFor();
+  await area.getByText('Open project').click();
+  await p.locator('#overview-posts').getByText(/Cà phê|A cup/).first().waitFor();
+  assert.deepEqual(errors,[]);
+  await p.locator('#schedule-open').click();
+  await p.locator('.schedule-nav').first().waitFor();
+  const entry=p.locator('.schedule-post,.schedule-chip').filter({hasText:'Cà phê'}).first();
+  if(!await entry.count()) await p.getByRole('button',{name:/Next week|Next month/}).first().click();
+  await entry.click();
+  await p.getByRole('button',{name:'Open video in TakeGrain'}).click();
+  await p.locator('#overview-posts').getByText(/Cà phê|A cup/).first().waitFor();
+  assert.deepEqual(errors,[]);
+  console.log('PASS import, draft, duplicate and calendar link');
+  await p.close();
+}
+
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'ph-ui-'));
 process.env.PH_DATA_DIR=path.join(temp,'demo');
 delete process.env.WAVE_ROOT;
@@ -553,6 +616,7 @@ try {
   assert.equal(quiet,0,'reduced motion leaves nothing moving');
   await exerciseMotion(browser,site+'/takegrain');
   await exercisePinnedStrip(browser,site+'/takegrain');
+  await exerciseImport(browser,site);
   assert.deepEqual(errors,[]);
   console.log('PASS desktop UI and interactions');
 } finally {

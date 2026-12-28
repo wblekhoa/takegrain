@@ -4,13 +4,17 @@ type: decisions
 product: production-house
 title: "Quyết định kiến trúc"
 status: active
-updated: 2026-12-24
+updated: 2026-12-28
 summary: "Kho độc lập, hồ sơ ngoài Git và bộ kết nối tương thích."
 tags: [area/video, area/publish]
 export: []
 ---
 
 # Quyết định kiến trúc
+
+**2026-12-28** · PH-DATA-001 · Chủ sản phẩm yêu cầu thả video để tự nhận thông số, tạo dự án và nối với lịch. Bản đầu chọn MP4 để chạy trên máy sạch với Node. Giữ một bản sao nên cần thêm dung lượng. Người dùng chọn kênh và thời gian trước khi lưu nháp.
+
+**2026-12-28** · PH-DATA-002 · Trần tổng có thể bỏ cả nguồn khi kho lớn dần. Giữ kiểm tra từng nguồn và từng thẻ, phân trang kết quả CLI. Tệp cục bộ và đánh giá đã lưu quyết định mức sử dụng, nên hai máy có thể khác mức. Kiểm thử 10.002 thẻ trong `test/style-sources.test.mjs`. Có thể gỡ bộ phân loại mà không cần đổi dữ liệu đã lưu.
 
 **2026-12-24** · Chủ sản phẩm chọn TakeGrain và mẫu L4 C (lam tím) với chuyển sắc nhẹ. Giữ khóa cấu hình, địa chỉ cục bộ, đường dẫn dữ liệu và lối mở cũ để người dùng tiếp tục với kho hiện tại. Có thể hoàn tác nhận diện mà không cần chuyển dữ liệu. Kiểm tra bằng `tools/check-ui.mjs`.
 

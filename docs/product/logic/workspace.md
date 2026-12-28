@@ -4,19 +4,21 @@ type: logic
 product: production-house
 title: "Tách dữ liệu và tích hợp"
 status: active
-updated: 2026-12-24
+updated: 2026-12-28
 summary: "Ranh giới dữ liệu, quyền chạy công cụ, nhận diện phim và bằng chứng lịch."
 tags: [area/video, area/publish]
 export: []
 reqPrefix: PH-DATA
 relations:
   specifiedBy: [production-house-ux-workspace]
-  implements: [workspace.mjs, studio.mjs, tools/catalog.mjs, tools/channels.mjs, test/workspace.test.mjs, test/channels.test.mjs, test/first-run.test.mjs, test/idea-lookup.test.mjs, test/explore.test.mjs]
+  implements: [tools/resource-quality.mjs, tools/style-sources.mjs, test/style-sources.test.mjs, workspace.mjs, studio.mjs, tools/catalog.mjs, tools/channels.mjs, test/workspace.test.mjs, test/channels.test.mjs, test/first-run.test.mjs, test/idea-lookup.test.mjs, test/explore.test.mjs]
 ---
 
 # Tách dữ liệu và tích hợp
 
 ### PH-DATA-001 · Vị trí và quyền
+
+POST `/__production-house/import-video` kiểm tra phiên, workspace và origin, nhận một MP4 tối đa 4 GiB mỗi lần. Ghi tạm ngoài danh sách dự án, đọc chỉ mục tối đa 32 MiB, lấy track hình đầu tiên, tính cả xoay và fps trung bình. Chỉ chuyển vào `projects/local/video-<24 ký tự đầu SHA-256>` sau khi có manifest, brief và bản ứng viên. Kiểm tra lại hash trước khi dùng lại bản sao. PH-COM-001 lưu `videoProject` nội bộ và tra khóa video khi dựng lịch. Chặn gửi Buffer nếu bài gắn dự án thiếu URL video.
 
 **Live** · `doctor --check` xác định kho mà không tạo thư mục, chép phim hoặc lưu hồ sơ. Kho chưa khởi tạo trả `uninitialized` với hai số đếm `null`. Kho hợp lệ trả `ready`. Sai cờ của `init` hay `doctor` và thư mục không được nhận diện đều báo lỗi. Giữ hành vi tạo mẫu của `doctor`. Kiểm tra bằng `test/onboarding.test.mjs`.
 
@@ -31,6 +33,12 @@ relations:
 ### PH-DATA-002 · Tái sử dụng
 
 Một bản xem thử cho mỗi mẫu trong Git. Khởi tạo sao chép sang kho để sửa độc lập. Đánh giá tốt đóng gói phim, poster, công thức và trường thiếu dưới `output/ph-style-<sha256>`. Khi mẫu trùng mã băm, thẻ gốc giữ vai trò và nhận ghi chú. Báo cáo trùng so kích thước, định danh ổ và inode rồi SHA-256. Mặc định giới hạn 2 GB dữ liệu đọc, `--deep` mở rộng phạm vi và `--all-bytes` gỡ hạn mức. Số byte lặp theo logic có thể khác dung lượng thật.
+
+**PH-DATA-002 · Live** · `resources audit` chỉ đọc kho đã khởi tạo. Báo các nhóm cùng loại trùng mã, tên chuẩn hóa, nội dung prompt hoặc mã băm phim. Không tự xóa. L1 là chỉ mục, L2 có mô tả riêng hoặc prompt, L3 có thêm tệp minh họa cục bộ, L4 có phim với công thức và tiêu chí kiểm tra, L5 có thêm đánh giá tốt đã lưu. `find` lọc trước khi chia trang. Kiểm thử trong `test/style-sources.test.mjs` và `test/first-run.test.mjs`.
+
+**PH-DATA-002 · Live** · Trang tổng quan gọi `video-knowledge.json?quality=1` để tính độ phủ và nhóm nghi trùng trên cùng danh mục với CLI. Hai thanh đếm theo loại technique và style, gồm cả phim mẫu có prompt. Không cộng thư viện art và registry riêng. Bản sạch tải 117 bài kỹ thuật và 50 bài phong cách theo ID từ hai tệp guides trong shared/video. Bài phong cách giữ prompt nguồn nếu đã có. Kiểm thử trong `test/first-run.test.mjs` và `tools/check-ui.mjs`.
+
+**PH-DATA-002 · Live** · `style recipe` và Phong cách dùng chung `brief-recipe.mjs` để chọn các thẻ trong kho, ưu tiên lựa chọn trực tiếp và giải thích từng vai trò. Kiểm tra các ràng buộc chữ, âm thanh, máy cố định và 3D. Thiếu dữ kiện trả `needs-detail`. Không tự tạo dự án, render hay đăng. Kiểm thử bằng `test/first-run.test.mjs` và `tools/check-ui.mjs`.
 
 ### PH-COM-001 · Lịch và số liệu
 
@@ -103,6 +111,6 @@ Nhãn nổi của thanh bên dùng chung một phần tử bên ngoài vùng cu�
 
 **Bảy kho tiếp tục tra cứu tại nguồn** trong đợt rà soát 29 repo. Codex và OpenAI Plugins chủ yếu phục vụ vận hành hoặc đóng gói tích hợp có sẵn. Blender MCP và Sculta cần môi trường dựng hình. ComfyUI có workflow kèm yêu cầu model và node riêng. Motion và GSAP là thư viện chạy animation, các ví dụ rời chưa được ánh xạ thành thẻ hướng dẫn. Giữ liên kết gốc để tra cứu.
 
-**Tránh lặp**. Kho hiện tại, phim đã học, registry, bộ art và ba danh mục gốc được xét trước 19 nguồn bổ sung. So mã, tên chuẩn hóa theo công dụng, liên kết GitHub bỏ phiên bản đối với tệp một mục, prompt và mô tả đủ dài. Các mục cùng tệp vẫn có thể là những công thức khác nhau. Tên hiệu ứng âm thanh có thể giống tên hiệu ứng hình. Phương pháp này không nhận ra mọi cách diễn đạt đồng nghĩa. Không ghi ngược vào kho riêng. Chỉ mục chính giới hạn 5.000 thẻ, trường `overLimit` báo phần chưa đưa vào. Xem `sources status` để biết số mục gốc trước khi lọc.
+**Tránh lặp**. Kho hiện tại, phim đã học, registry, bộ art và ba danh mục gốc được xét trước 19 nguồn bổ sung. So mã, tên chuẩn hóa theo công dụng, liên kết GitHub bỏ phiên bản đối với tệp một mục, prompt và mô tả đủ dài. Các mục cùng tệp vẫn có thể là những công thức khác nhau. Tên hiệu ứng âm thanh có thể giống tên hiệu ứng hình. Phương pháp này không nhận ra mọi cách diễn đạt đồng nghĩa. Không ghi ngược vào kho riêng. Không cắt danh mục tổng ở 5.000 thẻ. Vẫn kiểm tra kích thước từng nguồn, tối đa 1.500 dòng mỗi nguồn và cấu trúc từng thẻ. Giữ `overLimit` bằng 0 để tương thích. Xem `sources status` để biết số mục gốc trước khi lọc.
 
 **Dữ liệu ngoài**. Mỗi lần đồng bộ đọc tệp theo phiên bản cụ thể. Không chạy JavaScript, Python, plugin hoặc lệnh trong prompt của repo. Bản lỗi không thay bản hợp lệ. Kiểm tra điều kiện sử dụng của từng dự án khi dùng tư liệu.

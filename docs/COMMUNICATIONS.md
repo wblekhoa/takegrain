@@ -4,7 +4,7 @@ type: guide
 product: production-house
 title: "Xây kênh, lên lịch và đo hiệu quả"
 status: active
-updated: 2026-12-21
+updated: 2026-12-28
 summary: "Hồ sơ kênh, nhập dữ liệu, duyệt lịch, đọc lại kết quả và thử nghiệm nội dung."
 tags: [area/video, area/publish]
 export: []
@@ -15,6 +15,12 @@ export: []
 **Bắt đầu bằng mục tiêu của kênh.** Chọn người muốn tiếp cận, điều muốn họ làm sau khi xem và một chỉ số có thể kiểm tra. Nếu chưa có dữ liệu, hãy làm một thử nghiệm nhỏ và ghi rõ giả thuyết.
 
 > Đọc docs/COMMUNICATIONS.md. Tôi xây kênh dạy làm đồ chơi cho người mới, mỗi tuần có 4 giờ. Hãy đề xuất 3 trụ cột, lên lịch thử hai tuần cho YouTube và Instagram, dùng một buổi quay cho cả hai. Dùng channels review để kiểm tra. Chỉ đưa bản nháp và cách đo, không đăng.
+
+## Xem lịch trên web local
+
+Chạy `npm start` từ thư mục TakeGrain. Thả MP4 vào **Tất cả video** hoặc chọn **Lên lịch đăng** trong Tổng quan dự án cá nhân để soạn bài gắn với video. Lưu nháp xong, mở bài trên lịch để quay lại dự án. Liên kết giữ trên máy. Buffer cần URL HTTPS công khai của video trước khi gửi. [Cách đưa MP4 vào dự án](../README.vi.md#quản-lý-video-có-sẵn).
+
+Tạo hồ sơ thủ công, lưu bản nháp có ngày giờ trong **Soạn bài**, xem **Lịch bài**, rồi đóng Quản lý kênh để xem **Lịch đăng** theo tuần hoặc tháng. Kiểm tra ngày theo giờ Việt Nam. Bản nháp có thể có trên lịch nhưng chưa tính vào số bài sắp đăng. Chỉ coi bài đã lên lịch trên nền tảng khi có xác nhận tương ứng. Xem **Hiệu quả nội dung** sau khi nhập dữ liệu.
 
 ## Dùng được ngay sau khi clone
 
