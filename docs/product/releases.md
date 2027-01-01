@@ -4,13 +4,17 @@ type: releases
 product: production-house
 title: "Lịch sử phiên bản"
 status: active
-updated: 2026-12-28
+updated: 2027-01-01
 summary: "Khởi tạo ứng dụng độc lập với hai mẫu và quản lý kênh."
 tags: [area/video, area/publish]
 export: []
 ---
 
 # Lịch sử phiên bản
+
+## 2027-01-01 · Dễ hiểu cho người mới và AI, bản cục bộ
+
+PH-DATA-004 thêm [bản đồ thư viện](../LIBRARY-MAP.md) có mã ngắn và lệnh `map`. PH-DATA-002 sửa gợi ý lệch chủ đề, lý do mượn từ của brief và tìm kiếm theo lời thường. Ô tìm trên web phân biệt từ có dấu theo cùng cách. PH-DATA-001 thêm lệnh `stop` và lời nhắc sau khi cập nhật. README nêu rõ việc làm được và không làm được. Thêm `AGENTS.md` và `CLAUDE.md` cho trợ lý AI.
 
 ## 2026-12-28 · AI Project Assistant, bản cục bộ
 

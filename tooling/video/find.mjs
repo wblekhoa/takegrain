@@ -5,6 +5,8 @@ import path from 'node:path';
 const root=workspace();
 import fs from 'node:fs';
 import {searchKnowledge,styleItems} from '../production-house/projector/knowledge-library.mjs';
+import {fold,tellingWords} from '../production-house/projector/style-intent.mjs';
+import {byMeaning} from '../../tools/library-map.mjs';
 import {readLearned} from './learn-style.mjs';
 const args=process.argv.slice(2);
 const flags={}, words=[];
@@ -29,15 +31,31 @@ const limit=integer('limit',10,1,Number.MAX_SAFE_INTEGER);
 const minimum=integer('min-level',1,1,5);
 const prompts=techniquePrompts(root), assets=toolRoot(root);
 const query=words.join(' ');
-const hits=searchKnowledge(data,query,flags.need?.split(','),'',flags.tag?.split(','));
+const kinds=flags.kind?.split(',');
+const search=q=>searchKnowledge(data,q,flags.need?.split(','),'',flags.tag?.split(','),false,false)
+  .filter(it=>(!kinds || kinds.includes(it.kind)) && (!flags.job || flags.job===it.job));
+let hits=search(query);
+const partial=new Map();
+// PH-DATA-002. No card holds the whole phrase: offer the cards that mean it, then those that hold most of its words.
+// `matched` says which words led there.
+if(!hits.length && query.trim()) {
+  const meant=byMeaning(search(''),query),near=new Map(),parts=tellingWords(query);
+  if(parts.length>1) for(const word of parts) for(const it of search(word)) near.set(it,[...(near.get(it)??[]),word]);
+  const most=Math.max(0,...[...near.values()].map(list=>list.length));
+  for(const {it,terms} of meant) partial.set(it,terms);
+  for(const [it,list] of near) if(list.length===most && !partial.has(it)) partial.set(it,list);
+  hits=[...partial.keys()];
+}
+// A card named after the word comes before one that only mentions it.
+const named=it=>(' '+fold(it.title+' '+it.id)+' ').includes(' '+fold(query)+' ')?0:1;
+if(fold(query) && !partial.size) hits=hits.map(it=>[named(it),it]).sort((a,b)=>a[0]-b[0]).map(pair=>pair[1]);
 const result=[];
 let skipped=0;
 for(const it of hits) {
-  if(flags.kind && !flags.kind.split(',').includes(it.kind) || flags.job && flags.job!==it.job) continue;
   const quality=assess(it,root,prompts,assets);
   if(quality.level<minimum || (flags.prompt && !quality.prompt)) continue;
   if(skipped++<offset) continue;
-  result.push({...it,quality,...(quality.prompt==='local'?{promptText:prompts.get(it.id)}:{})});
+  result.push({...it,...(partial.has(it)?{partial:true,matched:partial.get(it)}:{}),quality,...(quality.prompt==='local'?{promptText:prompts.get(it.id)}:{})});
   if(result.length>=limit) break;
 }
 console.log(JSON.stringify(result,null,2));

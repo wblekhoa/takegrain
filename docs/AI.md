@@ -4,7 +4,7 @@ type: guide
 product: production-house
 title: "Working with TakeGrain"
 status: active
-updated: 2026-12-28
+updated: 2027-01-01
 summary: "Local project, style, preview and channel workflows for an AI assistant."
 tags: [area/video, area/publish]
 export: []
@@ -32,6 +32,7 @@ When asked to launch, run `npm start` once, or `node ph.mjs open --no-browser` i
 | Goal | Browser | Assistant |
 |---|---|---|
 | Show the studio | Explore, then What’s inside | Run `npm start` when asked to open it. Share the actual local address. |
+| Find a look, an effect or a technique for a goal | Explore, Styles, Techniques | Read the [library map](LIBRARY-MAP.md), then `node ph.mjs map "<goal>"`. See [choose from the library](#choose-from-the-library). |
 | Get an explained plan | Styles, Suggested recipe | `node ph.mjs style recipe "20s vertical perfume ad, no text"` |
 | Compare approaches | Styles, Techniques, Tools & lessons | `node ph.mjs style suggest "coffee shop"`, then `node ph.mjs find "coffee" --with-prompt` |
 | Check what is available offline | What’s inside, Resource quality | `node ph.mjs resources audit` after initialization |
@@ -40,7 +41,7 @@ When asked to launch, run `npm start` once, or `node ph.mjs open --no-browser` i
 | Plan and review posts | Channels, Schedule, Performance | `node ph.mjs channels list`, then [channel workflows](COMMUNICATIONS.md) |
 | Produce new work | Workbench | Read the [script guide](SCRIPT-GUIDELINE.md) and [recipes](VIDEO-RECIPES.md). Check tools before promising a render. |
 
-For a terminal-controlled server use `npm run serve`. Keep that process alive, open the URL it prints and stop with Ctrl+C when finished. The browser address is on 127.0.0.1 and the port can vary. Do not serve the raw repository or expose the data folder. A running server can still be using a previous version. Restart it after an update and verify the selected workspace.
+For a terminal-controlled server use `npm run serve`. Keep that process alive, open the URL it prints and stop with Ctrl+C when finished. The browser address is on 127.0.0.1 and the port can vary. Do not serve the raw repository or expose the data folder. `npm start` leaves a background server running. `node ph.mjs stop` ends the one for the selected data folder and no other. A running server keeps the version it started with, and `open` warns when the files are newer. After an update run `node ph.mjs stop`, then `npm start`, and verify the selected workspace.
 
 ## Read only the relevant guide
 
@@ -48,6 +49,16 @@ For a terminal-controlled server use `npm run serve`. Keep that process alive, o
 - [Camera](DIRECTING-CAMERA-RESOURCES.md), [cinematic explainers](CINEMATIC-EXPLAINER-GUIDELINE.md) and [product walkthroughs](PRODUCT-WALKTHROUGH-CRAFT.md) for shot design.
 - [Video recipes](VIDEO-RECIPES.md) for ingredient combinations and [third-party terms](THIRD-PARTY.md) before reusing assets.
 - [Channels and measurement](COMMUNICATIONS.md) for private profiles, drafts, CSV formats and optional connections.
+
+## Choose from the library
+
+Do not read the whole catalog. Go from the goal to a few cards in three short steps.
+
+1. Read the [library map](LIBRARY-MAP.md), about 7 KB. Every mood (M), topic (T), use (U) and craft (C) has a short code. `node ph.mjs map` prints the same map for the data folder in use.
+2. Turn the goal into codes: `node ph.mjs map M-CUTE T-KIDS`. Plain words in English or Vietnamese also work, alone or beside codes: `node ph.mjs map "sound effects for a cooking video"`. Check the `Read as` line. If it misread the goal, pass codes. Refusals count: "cute, not for kids" prints `Left out: T-KIDS`.
+3. Open the chosen cards together: `node ph.mjs map glass-product audio-foley` prints each prompt, and for a look the techniques that may go with it. `node ph.mjs style show glass-product` adds the source and the evidence level. Mix with `style mix`.
+
+Offer two or three cards, each with one plain sentence on what the viewer sees. When a card ends with `lacks` and a code, tell the user which part is missing. A card marked `no prompt yet` needs a prompt written by you. Without a terminal, search [all cards](LIBRARY-CARDS.md) for the codes. To search words instead of meaning use `find`. A result with `partial: true` does not hold the whole phrase: `matched` names the words that led to it, by meaning or by text.
 
 ## Recommend a recipe
 
@@ -58,7 +69,7 @@ node ph.mjs style recipe "20s vertical perfume ad, premium glass, no text"
 node ph.mjs style show glass-product
 ```
 
-The selector uses local rules and catalog descriptions. It does not contact an AI model. It returns one suggested combination. Read `ingredients[].key`, `role`, `why` and `quality`. Explain the choice in the user's language. Review `constraints` and the entire prompt against the original brief. Examples may contain different durations, assets or camera moves. The brief wins. For `needs-detail`, ask the returned question instead of inventing a match. For an explicit choice use `style mix`. The draft is a planning aid. No render, project edit or post is created by the recommendation.
+The selector uses local rules and catalog descriptions. It does not contact an AI model. It returns one suggested combination. Read `ingredients[].key`, `role`, `why` and `quality`. Read `fit` first: `named` is a card the user named, `close` shares a subject, mood or purpose with the brief, and `general` is an all-round look that was not made for this subject. `missing` lists words of the brief that the look is not filed under. Check them against the brief and tell the user about the real gaps. It is empty when the user named the look. For `general`, say so and offer one or two cards from the [library map](LIBRARY-MAP.md). Explain the choice in the user's language. Review `constraints` and the entire prompt against the original brief. Examples may contain different durations, assets or camera moves. The brief wins. For `needs-detail`, ask the returned question instead of inventing a match. For an explicit choice use `style mix`. The draft is a planning aid. No render, project edit or post is created by the recommendation.
 
 In Styles, expand Suggested recipe, inspect the cards and choose Add recipe to mixer. The mixer keeps existing basket entries. Start with an empty basket for the same combination as the CLI. Save any edited draft before clearing the basket. A selected tile or filter can narrow the visual choices.
 
@@ -97,7 +108,7 @@ For manual registration or existing folders, follow these steps.
 
 Open **What’s inside > Resource quality** to see local coverage. Select Techniques or Styles to browse cards with prompts. Expand the review list to compare potential duplicates. The denominator is the catalog for that kind, excluding separate art and registry shelves. Levels count each catalog card once.
 
-A fresh install with both sample films has 118 techniques and 52 styles with prompts. The original TakeGrain exercises in `shared/video/technique-guides.json` and `shared/video/style-guides.json` work without network access. They are starting points, not verified renders. The selection covers scripting, camera, lighting, captions, editing, motion, audio, color, compositing and export. Choose against the brief rather than assuming a popularity ranking.
+A fresh install with both sample films has 118 techniques and 52 styles with prompts. The library map lists 117 of the techniques. The other one, `motion-ball-bounce`, is a sample exercise in Vietnamese. The original TakeGrain exercises in `shared/video/technique-guides.json` and `shared/video/style-guides.json` work without network access. They are starting points, not verified renders. The selection covers scripting, camera, lighting, captions, editing, motion, audio, color, compositing and export. Choose against the brief rather than assuming a popularity ranking.
 
 1. Try `node ph.mjs find "glass-product" --with-prompt`. Read the constraints and the visual check.
 2. Run `node ph.mjs style mix "Perfume launch, 9:16" glass-product motion-3d-camera-orbit audio-foley caption-clean-subtitle`. Use each ingredient for its assigned role. Preserve the product and reconcile any conflicting timing or camera instructions.

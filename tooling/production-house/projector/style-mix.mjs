@@ -1,5 +1,5 @@
 // MF-KNOWLEDGE-004. Local, explainable suggestions. Store identifiers are stable across the CLI and PH.
-import { fold, plain, facetOf, intentLabel, readIdea } from './style-intent.mjs';
+import { fold, plain, facetOf, hasVoice, intentLabel, readIdea } from './style-intent.mjs';
 import { itemLine, itemText, itemTitle, splitText } from './library-groups.mjs';
 import { bothWays, dataText, t } from './i18n.mjs';
 const has = (text, term) => (' ' + text + ' ').includes(' ' + fold(term) + ' ');
@@ -137,6 +137,7 @@ export function directions(items, query, limit = 3) {
   const read = reader(query), q = read(query), ranked = [], styles = items.filter(isStyle), idea = readIdea(query);
   // Punctuation or an emoji alone is not an idea.
   if (!q && String(query ?? '').trim()) return [];
+  const spoken = hasVoice(query);
   const terms = new Map(), needle = term => terms.get(term) ?? terms.set(term, ' ' + read(term) + ' ').get(term);
   const says = (text, term) => (' ' + text + ' ').includes(needle(term));
   const dropped = new Set(idea.refused.flatMap(term => read(term).split(' '))), allowed = w => !dropped.size || !read(w).split(' ').some(x => dropped.has(x));
@@ -158,6 +159,7 @@ export function directions(items, query, limit = 3) {
   const rare = id => 1 - .5 * Math.log(spread.get(id)) / Math.log(styles.length + 1);
   for (const it of styles) {
     if (it.sample && excludesSample(it,query)) continue;
+    if (it.id === 'silent-film' && spoken) continue;
     const cue = cues.find(c => c[0] === it.id);
     const hits = [...(cue?.[1].split('|') ?? []), ...(it.sample?.keywords ?? [])].filter(w => says(q,w) && allowed(w) && !generic(w));
     const name = it.title.split(' · ')[0];

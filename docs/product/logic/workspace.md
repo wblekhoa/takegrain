@@ -4,14 +4,14 @@ type: logic
 product: production-house
 title: "Tách dữ liệu và tích hợp"
 status: active
-updated: 2026-12-28
+updated: 2027-01-01
 summary: "Ranh giới dữ liệu, quyền chạy công cụ, nhận diện phim và bằng chứng lịch."
 tags: [area/video, area/publish]
 export: []
 reqPrefix: PH-DATA
 relations:
   specifiedBy: [production-house-ux-workspace]
-  implements: [tools/resource-quality.mjs, tools/style-sources.mjs, test/style-sources.test.mjs, workspace.mjs, studio.mjs, tools/catalog.mjs, tools/channels.mjs, test/workspace.test.mjs, test/channels.test.mjs, test/first-run.test.mjs, test/idea-lookup.test.mjs, test/explore.test.mjs]
+  implements: [tools/library-map.mjs, test/library-map.test.mjs, tools/resource-quality.mjs, tools/style-sources.mjs, test/style-sources.test.mjs, workspace.mjs, studio.mjs, tools/catalog.mjs, tools/channels.mjs, test/workspace.test.mjs, test/channels.test.mjs, test/first-run.test.mjs, test/idea-lookup.test.mjs, test/explore.test.mjs]
 ---
 
 # Tách dữ liệu và tích hợp
@@ -32,6 +32,8 @@ POST `/__production-house/import-video` kiểm tra phiên, workspace và origin,
 
 **PH-DATA-001 · Live** · `new` khai `productionRecipe: short-film` (Phim ngắn) khi hợp đồng kiểm tra đang dùng có loại này. Loại này cần bản dựng, chỉ xét kịch bản và giọng đọc khi `video.json` có khai `script` hoặc `voiceStatus`. Dự án chưa khai loại vẫn được đoán như trước. Danh sách công cụ của video chỉ gồm tệp có thật trong ứng dụng hoặc studio đã kết nối. Kiểm tra bằng `test/first-run.test.mjs`.
 
+**PH-DATA-001 · Live** · `node ph.mjs stop` tắt máy chủ nền của đúng kho đang chọn. Máy chủ chỉ nhận POST `/__production-house/stop` có `x-ph-workspace` đúng và không có Origin, nên trang web không gọi được. `instance` trả thêm `x-ph-started`. Máy chủ bận không kịp trả lời thì lệnh báo đúng như vậy. Bản TakeGrain ở thư mục khác phải tắt từ thư mục đó. `open` nhắc khi tệp ứng dụng mới hơn máy chủ đang chạy. Kiểm tra bằng `test/launcher.test.mjs`.
+
 ### PH-DATA-002 · Tái sử dụng
 
 Một bản xem thử cho mỗi mẫu trong Git. Khởi tạo sao chép sang kho để sửa độc lập. Đánh giá tốt đóng gói phim, poster, công thức và trường thiếu dưới `output/ph-style-<sha256>`. Khi mẫu trùng mã băm, thẻ gốc giữ vai trò và nhận ghi chú. Báo cáo trùng so kích thước, định danh ổ và inode rồi SHA-256. Mặc định giới hạn 2 GB dữ liệu đọc, `--deep` mở rộng phạm vi và `--all-bytes` gỡ hạn mức. Số byte lặp theo logic có thể khác dung lượng thật.
@@ -41,6 +43,14 @@ Một bản xem thử cho mỗi mẫu trong Git. Khởi tạo sao chép sang kho
 **PH-DATA-002 · Live** · Trang tổng quan gọi `video-knowledge.json?quality=1` để tính độ phủ và nhóm nghi trùng trên cùng danh mục với CLI. Hai thanh đếm theo loại technique và style, gồm cả phim mẫu có prompt. Không cộng thư viện art và registry riêng. Bản sạch tải 117 bài kỹ thuật và 50 bài phong cách theo ID từ hai tệp guides trong shared/video. Bài phong cách giữ prompt nguồn nếu đã có. Kiểm thử trong `test/first-run.test.mjs` và `tools/check-ui.mjs`.
 
 **PH-DATA-002 · Live** · `style recipe` và Phong cách dùng chung `brief-recipe.mjs` để chọn các thẻ trong kho, ưu tiên lựa chọn trực tiếp và giải thích từng vai trò. Kiểm tra các ràng buộc chữ, âm thanh, máy cố định và 3D. Thiếu dữ kiện trả `needs-detail`. Không tự tạo dự án, render hay đăng. Kiểm thử bằng `test/first-run.test.mjs` và `tools/check-ui.mjs`.
+
+**PH-DATA-002 · Live** · Công thức trả `fit`: `named` là thẻ người dùng gọi tên, `close` có chung chủ đề, cảm xúc hoặc mục đích, `general` là phong cách dùng chung. `why` chỉ nêu từ trong brief khớp với nhãn của thẻ. `missing` nêu chủ đề và cảm xúc trong brief mà thẻ không có. Thẻ thuộc chủ đề hoặc cảm xúc bị từ chối không được chọn. Phong cách gắn với một chủ đề riêng cần chủ đề đó trong brief. Lời đọc là yêu cầu âm thanh, không phải người nói trước máy. Kiểm tra bằng `test/first-run.test.mjs`.
+
+**PH-DATA-002 · Live** · `find` đọc cả câu tả hai thứ tiếng của thẻ. Từ gõ có dấu chỉ khớp đúng trọn từ đó, hai cách đặt dấu (xoá, xóa) là một. Ô tìm trên web dùng chung quy tắc này, riêng từ cuối được khớp phần đầu vì người dùng có thể đang gõ dở. Khi không thẻ nào chứa đủ các từ, lệnh trả thẻ cùng nghĩa theo nhãn, rồi tới thẻ khớp nhiều từ nhất, kèm `partial` và `matched`. Từ đệm và phần bị từ chối không được tính. Thẻ có tên trùng từ tìm đứng trước. Kiểm tra bằng `test/first-run.test.mjs`.
+
+### PH-DATA-004 · Bản đồ thư viện
+
+**Live** · `tools/library-map.mjs` gấp kho thành ba tầng: bản đồ mã ngắn, danh sách thẻ theo mã, thẻ đầy đủ. Mã có chữ đầu M (cảm xúc), T (chủ đề), U (mục đích), C (nhóm kỹ thuật). Dữ kiện vẫn nằm ở `shared/video/style-index.json`, `technique-guides.json` và danh mục. `docs/LIBRARY-MAP.md` (tối đa 8 KB) và `docs/LIBRARY-CARDS.md` được sinh bằng `npm run map`, kiểm thử báo lỗi khi hai tệp cũ hơn dữ liệu. `node ph.mjs map` nhận mã, lời thường hoặc một hay nhiều mã thẻ, chỉ đọc và không tạo kho. Thẻ thiếu phần nào của yêu cầu ghi rõ bằng `lacks`. Chủ đề, cảm xúc và nhóm kỹ thuật bị từ chối ghi ở `Left out`. Yêu cầu không có mã nào thì tìm theo chính lời tả của thẻ. Thẻ đủ mọi mã đứng trước, sau đó chủ đề và cảm xúc nặng hơn mục đích, mã hiếm nặng hơn mã phổ biến. Kiểm tra bằng `test/library-map.test.mjs`.
 
 ### PH-DATA-003 · Kế hoạch sản xuất
 

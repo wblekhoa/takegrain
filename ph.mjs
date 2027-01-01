@@ -21,7 +21,7 @@ function run(file,flags) {
 }
 try {
   switch(action){
-    case 'help': case '--help': console.log('TakeGrain · README.md · docs/AI.md\nopen [--no-browser] | doctor [--check] | init [--empty] | use <absolute folder> | list --summary | project plan|create|show|step|revise | new <slug> <title> | sources status|enable|sync|disable | style list|suggest|recipe|show|mix|learn | resources audit | find <text> [--with-prompt] [--min-level 1-5] [--offset n] [--limit n] | duplicates [--deep] | channels overview|example|review|list|profile|draft|import|track|sync|cancel|approve|schedule|reconcile | guide | serve');break;
+    case 'help': case '--help': console.log('TakeGrain · README.md · docs/AI.md\nopen [--no-browser] | stop | map [codes|words|card id] | doctor [--check] | init [--empty] | use <absolute folder> | list --summary | project plan|create|show|step|revise | new <slug> <title> | sources status|enable|sync|disable | style list|suggest|recipe|show|mix|learn | resources audit | find <text> [--with-prompt] [--min-level 1-5] [--offset n] [--limit n] | duplicates [--deep] | channels overview|example|review|list|profile|draft|import|track|sync|cancel|approve|schedule|reconcile | guide | serve');break;
     case 'guide': console.log(fs.readFileSync(path.join(APP,'docs',args[0]==='channels'?'COMMUNICATIONS.md':'AI.md'),'utf8'));break;
     case 'init': {
       if(args.length && (args.length!==1 || args[0]!=='--empty')) throw Error('init [--empty]');
@@ -100,6 +100,15 @@ try {
     }
     case 'find':run('tooling/video/find.mjs',args);break;
     case 'open':run('tooling/production-house/open.mjs',args);break;
+    case 'map': {
+      const {mapText}=await import('./tools/library-map.mjs');
+      // Reading the map must not create the data folder.
+      console.log(mapText(workspace({initialize:false}),args));break;
+    }
+    case 'stop': {
+      if(args.length) throw Error('stop');
+      run('tooling/production-house/open.mjs',['--stop']);break;
+    }
     case 'channels':print(await channels(workspace(),args));break;
     case 'duplicates':print(await duplicates(workspace(),{deep:args.includes('--deep'),maxBytes:args.includes('--all-bytes')?Infinity:2e9}));break;
     default: process.exitCode=await runCli({argv:[action,...args]});

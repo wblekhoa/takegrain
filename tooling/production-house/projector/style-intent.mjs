@@ -72,7 +72,7 @@ export const intents = {
   }
 };
 export const facetOf = Object.fromEntries(Object.entries(intents).flatMap(([facet, ids]) => Object.keys(ids).map(id => [id, facet])));
-const english = {
+export const english = {
   food: 'Food & drink', travel: 'Travel & places', nature: 'Nature & plants', animal: 'Animals & pets', kids: 'Children', family: 'Family',
   school: 'Learning', science: 'Science & space', health: 'Health & body', tech: 'Technology & AI', app: 'Apps & software', work: 'Work & careers',
   money: 'Money & finance', beauty: 'Fashion & beauty', product: 'Physical products', vehicle: 'Cars & machines', home: 'Homes & architecture',
@@ -90,7 +90,7 @@ export const intentLabel = id => lang === 'en' && facetOf[id] ? english[id] : in
 // Each row: the ids it means ("~" marks one it only suggests), Vietnamese terms, English terms.
 const words = [
   // topics
-  ['food cozy~', 'quán cà phê|quán cafe|quán|cà phê|cafe|tiệm bánh|tiệm trà|trà sữa|nhà hàng|quán ăn|quán nhậu|quán phở', 'coffee|coffee shop|bakery|restaurant|tea house'],
+  ['food cozy~', 'quán cà phê|quán cafe|quán|cà phê|cafe|tiệm bánh|tiệm trà|trà sữa|nhà hàng|quán ăn|quán nhậu|quán phở', 'coffee|coffee shop|cafe|café|bakery|restaurant|tea house'],
   ['food', 'ăn uống|quán xá|món ăn|món|đồ ăn|nấu ăn|nấu|công thức|ẩm thực|đồ uống|bánh|bánh mì|bánh kem|phở|bún|cơm|trái cây|kem|trà|rượu|bia|đặc sản|ăn vặt|đầu bếp|bữa cơm|thực đơn|hải sản|lẩu|gia vị|sô cô la|nước ép|mật ong|nông sản', 'food|cooking|recipe|kitchen|drink|cake|chocolate|fruit|bread|tea|wine|beer|meal|noodle|menu'],
   ['travel', 'du lịch|địa điểm|chuyến đi|phượt|đi chơi|homestay|khách sạn|resort|đảo|cắm trại|bản đồ|sân bay|leo núi|tour|điểm đến|vé máy bay', 'travel|trip|journey|hotel|homestay|hostel|island|camping|destination|map|vacation|tourism|adventure'],
   ['nature', 'thiên nhiên|cây cối|cây cảnh|cây|hoa|rừng|biển|núi|sông|hồ|vườn|môi trường|trồng cây|trồng rau|bãi biển|đại dương|khí hậu|sen đá|nông trại|nông nghiệp|bảo vệ môi trường|mưa|mùa thu|mùa xuân|mùa hè|mùa đông|hoàng hôn|bình minh|rác thải|tái chế|tiệm hoa', 'nature|plant|plants|flower|flowers|forest|ocean|sea|mountain|river|garden|environment|climate|landscape|sunset|rain|farm|recycling'],
@@ -107,7 +107,7 @@ const words = [
   ['work inspiring~ people~', 'khởi nghiệp|lập nghiệp|bỏ việc|chuyển nghề', 'startup|entrepreneur|founder|freelancer'],
   ['money data', 'tài chính|số liệu|thống kê|báo cáo|biểu đồ|doanh thu|doanh số|tăng trưởng|tổng kết năm|kết quả kinh doanh', 'finance|statistics|revenue|sales report|chart|charts|graph|data|numbers|growth'],
   ['money', 'tiền|tiết kiệm|chi tiêu|đầu tư|ngân hàng|chứng khoán|lãi suất|lạm phát|thuế|bảo hiểm|kinh tế|vay|vay mua nhà|vay tiền|trả góp|nợ|lương|tiền điện tử|quản lý chi tiêu', 'money|saving|budget|invest|investment|bank|stock|stocks|inflation|tax|insurance|economy|crypto'],
-  ['beauty', 'thời trang|làm đẹp|mỹ phẩm|quần áo|váy|son|son môi|trang điểm|nước hoa|tiệm tóc|làm tóc|làm móng|tiệm nail|nail|trang sức|đồng hồ|túi xách|giày|áo dài|bộ sưu tập|thẩm mỹ|đồ si|quần áo cũ|áo thun|dầu gội|kem dưỡng', 'fashion|beauty|cosmetics|cosmetic|makeup|clothes|clothing|dress|lipstick|perfume|jewelry|bag|shoes|sneakers|skincare|hair|runway|fabric|nail|nails|salon'],
+  ['beauty', 'thời trang|làm đẹp|mỹ phẩm|quần áo|váy|son|son môi|trang điểm|nước hoa|tiệm tóc|làm tóc|làm móng|tiệm nail|nail|trang sức|đồng hồ|túi xách|giày|áo dài|bộ sưu tập|thẩm mỹ|đồ si|quần áo cũ|áo thun|dầu gội|kem dưỡng', 'fashion|beauty|cosmetics|cosmetic|makeup|clothes|clothing|dress|lipstick|lip balm|sunscreen|perfume|jewelry|bag|shoes|sneakers|skincare|hair|runway|fabric|nail|nails|salon'],
   ['product', 'sản phẩm|chai|hộp|gốm|gốm sứ|nến|nến thơm|đồ handmade|đồ thủ công|bao bì|đồ gia dụng|tai nghe|máy ảnh|quà tặng|hộp quà|đồ dùng|phụ kiện|giày|nước hoa|đồng hồ|đồ chơi|bình nước|loa|mỹ phẩm|túi xách|trang sức|cửa hàng online|shop online|shop', 'product|bottle|packaging|ceramic|pottery|candle|headphones|camera|gift|gadget|toy|toys|perfume|sneakers|shoes'],
   ['vehicle', 'xe|ô tô|xe hơi|xe máy|xe điện|xe đạp|tàu hỏa|máy bay|tàu|máy móc|động cơ|sửa xe|đua xe|gara', 'car|cars|vehicle|motorbike|motorcycle|bike|bicycle|airplane|plane|engine|machine|truck'],
   ['home', 'nhà cửa|nhà|căn hộ|nội thất|kiến trúc|chung cư|bất động sản|phòng ngủ|phòng khách|xây dựng|xây nhà|biệt thự|trang trí nhà|dọn nhà|nhà phố|cho thuê phòng|phòng trọ|thiết kế nội thất|sửa nhà', 'house|home|apartment|interior|architecture|real estate|building|room|furniture|construction|villa'],
@@ -180,7 +180,7 @@ const words = [
   ['ad energetic~ bold~', 'cháy hàng|cháy vé|sắp hết hàng|còn hàng|nhanh tay', 'sold out|limited edition|hurry'],
   ['food nature~', 'hoa quả|nấm|quả cam|quả táo|đậu hũ|đậu phụ|tào phớ|tàu hũ|khoai lang|bắp nướng|đậu phộng', 'mushroom|tofu|peanut|sweet potato'],
   ['health explain~', 'hoa mắt|rối loạn tiền đình|hộp sọ|kem đánh răng|xe lăn|chụp x quang', 'wheelchair|x ray|toothpaste'],
-  ['beauty', 'hoa tai|bông tai|dây chuyền|kem nền|thuốc nhuộm tóc|phấn mắt', 'earring|necklace|bracelet|foundation cream'],
+  ['beauty', 'kính mát|kính râm|hoa tai|bông tai|dây chuyền|kem nền|thuốc nhuộm tóc|phấn mắt', 'earring|necklace|bracelet|foundation cream'],
   ['city vehicle~', 'nhà ga|cây xăng|trạm xăng|cây cầu|cầu vượt|bến xe', 'gas station|train station|bus station'],
   ['news serious~', 'nhà nước|đảo chính|biển đông|kinh tế xã hội', 'white house|coup'],
   ['serious~ people~', 'nhà tù|đi tù|tù nhân|bia mộ', 'prison|jail|prisoner'],
@@ -519,7 +519,7 @@ const words = [
   ['memory cozy~', 'thư cảm ơn|cảm ơn mọi người|cảm ơn bạn|xin lỗi|lời xin lỗi|lời chúc|gửi lời chúc|tạm biệt|nhìn lại một năm|nhìn lại năm cũ|một năm nhìn lại|khoảnh khắc|khoảnh khắc đáng nhớ|lưu giữ kỷ niệm|hành trình 10 năm|chặng đường đã qua|cột mốc|ghép ảnh kỷ niệm', 'thank you video|appreciation|thanks|goodbye|year in review|look back|throwback video|moment|milestone|apology|sorry|wish|greeting|greeting card|highlight|highlight reel|photo slideshow|keepsake|10 year anniversary|surprise video|good luck|congratulations|scrapbook video'],
   ['data work~ memory~', 'tổng kết quý|tổng kết tháng|tổng kết dự án|tổng kết hoạt động|tổng kết sự kiện|tổng kết công ty|thành tích|thành tựu|tổng kết năm học', 'annual recap|project recap|monthly recap|achievement|year end review|quarterly review|results'],
   ['brand people~', 'câu chuyện thương hiệu|chúng tôi là ai|về chúng tôi|giới thiệu cửa hàng|giới thiệu shop|giới thiệu dịch vụ|dịch vụ|giới thiệu kênh|quảng bá thương hiệu|xây dựng thương hiệu|hình ảnh thương hiệu', 'brand story|brand film|who we are|our service|service|our team|company introduction|brand video|business intro|local business|promotional video|showcase|brand awareness|storefront|our mission'],
-  ['talk people~', 'khách hàng đánh giá|đánh giá sản phẩm|review sản phẩm|review chân thật|review có tâm|phản hồi|phản hồi học viên|ý kiến khách hàng|lời khen của khách|phỏng vấn đường phố|phỏng vấn nhân vật|người nói trước camera|thuyết minh|lồng tiếng thuyết minh|bình luận|tranh luận|bàn luận|đối thoại|diễn thuyết|bài phát biểu|phát biểu|góc nhìn|quan điểm|radio tâm sự|tâm sự đêm khuya|tập podcast', 'customer review|product review|honest review|feedback|customer story|speech|ted talk|conversation|discussion|opinion|audiogram|podcast clip|commentary|reaction|reaction video|monologue|panel|fireside chat|narration|voiceover|ask me anything'],
+  ['talk people~', 'khách hàng đánh giá|đánh giá sản phẩm|review sản phẩm|review chân thật|review có tâm|phản hồi|phản hồi học viên|ý kiến khách hàng|lời khen của khách|phỏng vấn đường phố|phỏng vấn nhân vật|người nói trước camera|bình luận|tranh luận|bàn luận|đối thoại|diễn thuyết|bài phát biểu|phát biểu|góc nhìn|quan điểm|radio tâm sự|tâm sự đêm khuya|tập podcast', 'customer review|product review|honest review|feedback|customer story|speech|ted talk|conversation|discussion|opinion|audiogram|podcast clip|commentary|reaction|reaction video|monologue|panel|fireside chat|ask me anything'],
   ['story', 'truyện ngắn kể lại|chuyện có thật|chuyện thật|chuyện đời|chuyện đời tôi|kể bằng hình|kể chuyện bằng tranh|chuyện vui|chuyện cười|truyện cười|ngày xửa ngày xưa|chuyện hài|hồi kết|phần 1|phần 2|tập 1|lời kể|người kể chuyện', 'storyboard|storyteller|storybook|visual story|episode|chapter|based on a true story|narrator|plot twist|sequel|anecdote|animated story|mini series'],
 ];
 
@@ -550,6 +550,28 @@ const needAccents = new Set('cơ thể|nền tối|bản đồ|đồ ăn|truyề
 
 export const plain = s => String(s ?? '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 export const fold = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
+// A refusal covers the next words, and what follows an "or". It ends at "but" or "and". "Not only" refuses nothing.
+const word = '(?: (?!(?:but|and|nhung|ma|va)\\b)\\w+)';
+const refusal = new RegExp('\\b(?:no|not(?! only)|without|dont|don t|khong(?! chi)|ko)' + word + '{0,2}(?:' + word + '{0,3} (?:or|nor|hay|hoac)' + word + '?)* $');
+/** "No music, captions or transitions" refuses all three, so its commas read as "or".
+ * "Avoid" refuses when it opens a later part ("calm, avoid music"). In "ways to avoid debt" it names the subject. */
+const lists = query => String(query ?? '').replace(/([,.;!?\n]\s*|\b(?:but|and|please)\s+)avoid\b/gi, '$1no').replace(/(?<![\p{L}\p{N}])(?:no|not|without|không|khong|ko|đừng|tránh)\s[^,.;!?\n]*(?:,\s*[^\s,.;!?]+(?:\s[^\s,.;!?]+){0,2}){1,4}\s(?:or|nor|hay|hoặc|hoac)\s/giu, part => part.replace(/,/g, ' or'));
+/** Does the idea ask for this, at least once without refusing it? `said` is a pattern over folded text. "No English voice-over" and "không dùng lời đọc" refuse. */
+export const asks = (query, said) => lists(query).replace(/đừng|tránh/giu, 'không').split(/[,.;!?\n]+/).map(fold).some(clause =>
+  [...clause.matchAll(new RegExp('\\b(?:' + said + ')\\b', 'g'))].some(hit => !refusal.test(clause.slice(0, hit.index))));
+/** A voice-over is a sound requirement. It says nothing about the subject, or about a person on camera. */
+export const hasVoice = query => asks(query, 'voice ?overs?|narration|narrated|loi dan|loi doc|thuyet minh|long tieng');
+const TONES = new Set([0x300, 0x301, 0x303, 0x309, 0x323]);
+/** One spelling for a Vietnamese word wherever its tone mark sits: "xoá" and "xóa" are the same word. */
+export const toneKey = word => {
+  const marks = [...word.normalize('NFD')], tone = c => TONES.has(c.codePointAt(0));
+  return [...marks.filter(c => !tone(c)), ...marks.filter(tone)].join('');
+};
+/** The words of a query that can name something: no filler, no refusals. */
+export const tellingWords = query => {
+  const refused = new Set(readIdea(query).refused.flatMap(term => term.split(' ')));
+  return [...new Set(plain(query).split(' ').filter(w => fold(w).length > 1 && !filler.has(w) && !negative.test(w) && !refused.has(w)))];
+};
 const lexicon = () => {
   const exact = new Map(), bare = new Map();
   const put = (map, key, ids) => map.set(key, [...(map.get(key) ?? []), ...ids]);
@@ -566,11 +588,11 @@ const lexicon = () => {
   return { exact, bare };
 };
 const known = lexicon(), LONGEST = 6, closed = new Set(whole.flatMap(([, vi, en = '']) => [...vi.split('|').flatMap(t => [plain(t), fold(t)]), ...en.split('|')]));
-const filler = new Set('video clip phim tôi mình em anh chị bạn muốn cần một cho làm như theo với và của là có được trong khi này những các để từ đến trên về ở ra vào nhé ạ nha kiểu cái con chiếc bộ sao thì mà hay rất hơi quá thật nào gì phong cách the a an and of for to in on with my our about make video style want i it is'.split(' ').flatMap(w => [w, fold(w)]));
+const filler = new Set('video clip phim tôi mình em anh chị bạn muốn cần một cho làm như theo với và của là có được trong khi này những các để từ đến trên về ở ra vào nhé ạ nha kiểu cái con chiếc bộ sao thì mà hay rất hơi quá thật nào gì phong cách the a an and of for to in on with my our about make video style want i it is but nhưng'.split(' ').flatMap(w => [w, fold(w)]));
 // What follows "cho" or "của" is usually who watches or who sends, not what is shown ("lãi suất vay cho vợ chồng trẻ").
 const audience = /^(?:cho|gửi|của|for|from)$/;
 // Words that may stand between a refusal and what it refuses ("không muốn video buồn").
-const carry = new Set('cần phải muốn làm có mà được hề mang quá nên thích video clip phim kiểu bị nhìn trông too want a any the'.split(' ').flatMap(w => [w, fold(w)]));
+const carry = new Set('cần phải muốn làm có mà được hề mang quá nên thích video clip phim kiểu bị nhìn trông dành cho too want a any the for'.split(' ').flatMap(w => [w, fold(w)]));
 const negative = /^(?:không|đừng|tránh|bớt|chẳng|chả|ko|khong|no|not|without)$/;
 /** Is the word at `i` a refusal? "cách tránh lừa đảo" is about the scam, and a bare "dung" is mostly "dùng" or "nội dung". */
 function refuses(tokens, i) {
@@ -579,9 +601,12 @@ function refuses(tokens, i) {
   return negative.test(tokens[i] ?? '');
 }
 
+/** Is this word the plain name of the label ("bold", "buồn"), not something that only suggests it? */
+const names = (id, term) => [english[id], ...(intents[facetOf[id]]?.[id] ?? '').split(',')].some(label => fold(label) === fold(term));
+
 /** Words of an idea → the ids they mean. The longest term wins, so "nhà hàng" is food and never also "nhà". */
 export function readIdea(query) {
-  const accented = plain(query) !== fold(query), tokens = String(query ?? '').replace(/n['’]t\b/gi, ' not').split(/[,.;!?\n]+/).map(plain).filter(Boolean).join(' | ').split(' ').filter(Boolean), map = accented ? known.exact : known.bare;
+  const accented = plain(query) !== fold(query), tokens = lists(query).replace(/n['’]t\b/gi, ' not').split(/[,.;!?\n]+/).map(plain).filter(Boolean).join(' | ').split(' ').filter(Boolean), map = accented ? known.exact : known.bare;
   // "phong cách" (a look) is not "cách" (a how-to).
   for (let i = tokens.length - 1; i > 0; i--) if (fold(tokens[i - 1] + ' ' + tokens[i]) === 'phong cach') tokens.splice(i - 1, 2);
   const wanted = new Map(), avoided = new Set(), refusedTerms = new Set(), unknown = [];
@@ -589,6 +614,8 @@ export function readIdea(query) {
   for (let at = 0; at < tokens.length;) {
     let size = Math.min(LONGEST, tokens.length - at), found;
     for (; size > 0 && !(found = map.get(tokens.slice(at, at + size).join(' '))); size--);
+    // Camera work is a way of filming, not a camera to sell, and its "movement" is not a gathering.
+    if (size === 1 && tokens[at] === 'camera' && /^(?:movements?|motion|moves?|moving|shak\w*|shots?|angles?|work|pan\w*|tilt\w*|zoom\w*)$/.test(tokens[at + 1] ?? '')) { at += 2; continue; }
     // "ai" is "who" in Vietnamese
     if (size === 1 && tokens[at] === 'ai' && !/\bAI\b/.test(query) && (accented || /^(?:cung|do|muon|biet|thich|la|nay|dang|chua|xem|can)$/.test(tokens[at + 1] ?? '') || /^(?:moi|bat)$/.test(tokens[at - 1] ?? ''))) found = undefined;
     if (!found && tokens[at].length > 3 && tokens[at].endsWith('s') && (found = map.get(tokens[at].slice(0, -1)))) size = 1;
@@ -599,17 +626,24 @@ export function readIdea(query) {
     let no = at - 1; // a word already read as part of a term refuses nothing
     while (no >= read && at - no < 5 && carry.has(tokens[no])) no--;
     // "không rùng rợn hay buồn" refuses both.
-    const listed = refusedLast && no === read && /^(?:hay|hoặc|hoac|or|nor)$/.test(tokens[no]);
+    // So does "without sound or music", where the first word is not a label.
+    const since = tokens.slice(read, Math.max(read, no));
+    const listed = no >= read && /^(?:hay|hoặc|hoac|or|nor)$/.test(tokens[no]) && since.length < 5 && !since.some(w => /^(?:\||but|and|nhưng|nhung|mà|và|va)$/.test(w)) && (refusedLast || since.some((w, i) => refuses(tokens, read + i)));
     const refused = listed || (no >= read && refuses(tokens, no));
     refusedLast = refused;
     const term = tokens.slice(at, at + size).join(' ');
     for (const { id, implied } of [...found, ...inside]) {
-      if (refused) { refusedTerms.add(term); if (!implied) avoided.add(id); continue; }
+      // Refusing a camera or a drone refuses a way of filming, not the products and technology they belong to.
+      if (refused) { refusedTerms.add(term); if (!implied && !/^(?:camera|drone|flycam)/.test(term)) avoided.add(id); continue; }
       const old = wanted.get(id);
       if (!old || (old.implied && !implied)) wanted.set(id, { id, implied, term, ...(viewer && facetOf[id] === 'topics' ? { viewer } : {}) });
     }
     read = at += size;
   }
-  for (const id of avoided) wanted.delete(id);
+  // "Perfume ad, no camera zoom" is still about a product: a stated subject, or a mood called by its name, outlives the refusal of something else.
+  for (const id of [...avoided]) {
+    const own = wanted.get(id);
+    if (own && !own.implied && (facetOf[id] === 'topics' || names(id, own.term))) avoided.delete(id); else wanted.delete(id);
+  }
   return { wanted: [...wanted.values()], avoided: [...avoided], refused: [...refusedTerms], unknown };
 }

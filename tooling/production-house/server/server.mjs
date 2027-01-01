@@ -452,6 +452,14 @@ export function createProductionHouseServer({
     if (requestedWorkspace && requestedWorkspace!==identity(realWorkspaceRoot)) {
       sendJson(response,method,409,{code:'workspace_changed'}); return;
     }
+    // PH-DATA-001. Only the command line stops the server: a browser always sends Origin with a POST.
+    if (request.url === '/__production-house/stop') {
+      if (method !== 'POST' || request.headers.origin !== undefined || !requestedWorkspace) { sendJson(response, method, 403, { code: 'forbidden' }); return; }
+      response.writeHead(202, { 'cache-control':'no-store', connection:'close' });
+      // Work in progress gets a moment to finish, then open tabs are let go.
+      response.end(() => { service.close().catch(() => {}); setTimeout(() => nodeServer.closeAllConnections(), 3000).unref(); });
+      return;
+    }
     // PH-DATA-001. Same-origin, session-bound streamed bytes. No path or command from the client.
     if(request.url==='/__production-house/import-video'){
       const refuse=(status,code)=>sendJson(response,method,status,{code});
@@ -740,7 +748,7 @@ export function createProductionHouseServer({
 
     // MF-CAT-017. Distinguish local checkouts without sending filenames to the launcher.
     if (url.pathname === '/__production-house/instance' && method === 'HEAD') {
-      response.writeHead(204, { 'cache-control':'no-store', 'x-ph-workspace': identity(realWorkspaceRoot) });
+      response.writeHead(204, { 'cache-control':'no-store', 'x-ph-workspace': identity(realWorkspaceRoot), 'x-ph-started': String(startedAt) });
       response.end(); return;
     }
     if (url.pathname === '/favicon.ico') { send(response, method, 204, '', 'image/x-icon'); return; }
@@ -1342,6 +1350,7 @@ export function createProductionHouseServer({
   let listenPromise = null;
   let closePromise = null;
   let lifecycle = "idle";
+  const startedAt = Date.now();
 
   let syncTimer;
   const resetIdle = () => {
@@ -1369,7 +1378,7 @@ export function createProductionHouseServer({
     });
   });
 
-  return {
+  const service = {
     host,
     port,
     listen() {
@@ -1427,4 +1436,5 @@ export function createProductionHouseServer({
       return closePromise;
     },
   };
+  return service;
 }

@@ -24,7 +24,7 @@ import { styleFacets, styleTraits, excludesSample, sampleMatch, validSample, dir
 import { itemJob } from './library-jobs.mjs';
 import {briefRecipe} from './brief-recipe.mjs';
 import { renderExplore, renderInventory, shelfCounts } from './explore-view.mjs';
-import { intentLabel } from './style-intent.mjs';
+import { intentLabel, toneKey } from './style-intent.mjs';
 import { bothWays, dataText, lang, locale, plural, t } from './i18n.mjs';
 export const knowledgeSource = 'shared/video/knowledge.json';
 export const knowledgeEndpoint = '/production-house/guides/video-knowledge.json';
@@ -303,7 +303,7 @@ function shownWords(it) {
   if (!translated.has(it)) translated.set(it, [it.title, it.summary, it.useWhen].filter(Boolean).flatMap(text => { const shown = itemText(text); return shown === text ? [] : [shown]; }).join(' '));
   return translated.get(it);
 }
-export function searchKnowledge(data, query = '', need = '', kind = '', tag = '', prompts = false) {
+export function searchKnowledge(data, query = '', need = '', kind = '', tag = '', prompts = false, typing = true) {
   // need and tag take one id or a list: an item filed under any of them (rail checkboxes, owner 2026-11-10)
   const list = v => (Array.isArray(v) ? v : v ? [v] : []), needs = list(need), tags = list(tag);
   const tokens = normalize(query).trim().split(/\s+/).filter(Boolean);
@@ -314,6 +314,11 @@ export function searchKnowledge(data, query = '', need = '', kind = '', tag = ''
   const labelsOf = x => (inEnglish ? [...spellings(x.label), ...(x.name ? [x.name] : [])] : [x.label]);
   const otherWords = inEnglish ? new Map([...data.tags, ...data.needs].map(x => [x.id, labelsOf(x).slice(1).join(' ')])) : null;
   const wordsIn = text => normalize(text).split(/[^a-z0-9]+/).filter(Boolean);
+  // A word typed with accents means that whole word: "cưới" (wedding) is not "cuối" (last), "chó" (dog) is not "chót".
+  // While someone is typing, the last word may still be unfinished.
+  const typed = String(query ?? '').normalize('NFC').toLowerCase().trim().split(/\s+/);
+  const same = (w, i) => toneKey(w) === toneKey(typed[i]) || (typing && i === tokens.length - 1 && w.startsWith(typed[i]));
+  const holds = (words, kept) => tokens.every(t => words.some(w => w.startsWith(t))) && tokens.every((t, i) => !isAccented(typed[i]) || kept().some(w => same(w, i)));
   // a query that names a tag ("con trỏ", "biến hình", "beat sync") means that tag: items filed under it, or whose text
   // holds the whole phrase - not every item where each word appears somewhere (as find.mjs does)
   const phrase = tokens.join(' ');
@@ -336,8 +341,9 @@ export function searchKnowledge(data, query = '', need = '', kind = '', tag = ''
       if ([it.id, it.title, it.card, repo].some(value => normalize(value).includes(phrase))) return true;
     }
     if (namedTag) return it.tags.includes(namedTag) || normalize([it.title, it.summary, it.useWhen ?? '', it.card ?? '', it.promptText ?? '', it.sourceLabel ?? ''].join(' ')).includes(phrase);
-    const words = wordsIn([it.title, it.summary, it.promptText, it.sourceLabel, it.meta, ...(it.sample ? [it.id,...it.sample.keywords,...it.sample.mix] : []), ...(it.kinetic ? ['Kinetic UI', it.id, it.extra] : []), it.useWhen ?? '', it.card ?? '', ...it.tags.map(t => tagNames.get(t)), ...it.needs.map(n => needNames.get(n))].join(' '));
-    if (tokens.every(t => words.some(w => w.startsWith(t)))) return true;
+    const own = [it.title, it.summary, it.vi, it.en, it.promptText, it.sourceLabel, it.meta, ...(it.sample ? [it.id,...it.sample.keywords,...it.sample.mix] : []), ...(it.kinetic ? ['Kinetic UI', it.id, it.extra] : []), it.useWhen ?? '', it.card ?? '', ...it.tags.map(t => tagNames.get(t)), ...it.needs.map(n => needNames.get(n))].join(' '), words = wordsIn(own);
+    let kept;
+    if (holds(words, () => kept ??= own.normalize('NFC').toLowerCase().split(/[^\p{L}\p{N}]+/u))) return true;
     if (!inEnglish) return false;
     // Two letters are too few to tell the languages apart, so they count only in the item's own words.
     const more = wordsIn([shownWords(it), ...[...it.tags, ...it.needs].map(id => otherWords.get(id))].join(' '));

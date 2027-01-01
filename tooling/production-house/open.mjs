@@ -1,8 +1,8 @@
 // Double-click entry point. No pid files, background service registration or shell interpolation.
 import {spawn, execFileSync} from 'node:child_process';
-import {existsSync} from 'node:fs';
+import {existsSync,readdirSync,statSync} from 'node:fs';
 import {homedir} from 'node:os';
-import {resolve} from 'node:path';
+import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {setTimeout as sleep} from 'node:timers/promises';
 
@@ -22,9 +22,47 @@ async function probe(port, id, timeout = 1200) {
   }
 }
 
+const portsOf = (id, preferred) => [preferred, ...Array.from({length:6}, (_,i) => 54000 + (parseInt(id.slice(0,6),16)+i)%9000)];
+
+/** When the app's own files last changed, by a git pull or an unzip. */
+function newest(dir) {
+  return Math.max(0, ...readdirSync(dir,{withFileTypes:true}).filter(e => e.name !== 'node_modules' && !e.name.startsWith('.')).map(e => {
+    const file = join(dir,e.name);
+    if (e.isDirectory()) return newest(file);
+    const {mtimeMs,ctimeMs} = statSync(file);
+    return Math.max(mtimeMs,ctimeMs);
+  }));
+}
+const appChanged = () => Math.max(...['tooling','tools','shared'].map(dir => newest(resolve(root,dir))), ...['ph.mjs','workspace.mjs','studio.mjs'].map(f => statSync(resolve(root,f)).ctimeMs));
+// PH-DATA-001. The background server keeps the code it started with.
+export async function outdated(address, changed = appChanged()) {
+  const r = await fetch(new URL('/__production-house/instance',address), {method:'HEAD', signal:AbortSignal.timeout(5000)});
+  return Number(r.headers.get('x-ph-started') ?? 0) < changed;
+}
+
+/** Stops the background servers of one data folder. Returns how many. */
+export async function stop({workspace, preferred = 52943, timeout = 5000}) {
+  const id = workspaceId(workspace);
+  let stopped = 0, silent;
+  for (const port of portsOf(id,preferred)) {
+    const state = await probe(port,id,timeout);
+    if (state === 'slow') silent ??= port;
+    if (state !== 'ours') continue;
+    const r = await fetch(url(port)+'/__production-house/stop', {method:'POST', headers:{'x-ph-workspace':id}, signal:AbortSignal.timeout(5000)});
+    if (r.status !== 202) throw Error('The TakeGrain on port '+port+' was started by an older version, which has no stop command. End its "node" process once, or restart the computer.');
+    for (let n = 0; await probe(port,id) !== 'free'; n++) {
+      if (n > 50) throw Error('TakeGrain on port '+port+' is still finishing its work. Try again later.');
+      await sleep(100);
+    }
+    stopped++;
+  }
+  if (!stopped && silent) throw Error('The program on port '+silent+' did not answer. It may be a busy TakeGrain. Try again in a moment.');
+  return stopped;
+}
+
 export async function launch({workspace = dataRoot(), preferred = 52943} = {}) {
   const id = workspaceId(workspace);
-  const ports = [preferred, ...Array.from({length:6}, (_,i) => 54000 + (parseInt(id.slice(0,6),16)+i)%9000)];
+  const ports = portsOf(id,preferred);
   const states = await Promise.all(ports.map(port => probe(port, id)));
   // Catalog hydration can block the Node event loop just after the browser opens.
   // A listening port with no response yet may already belong to this workspace.
@@ -81,9 +119,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         }`,logo,target]);
       } catch { console.warn('TakeGrain shortcut created with the default system icon.'); }
       console.log(target);
+    } else if (process.argv.includes('--stop')) {
+      const workspace = dataRoot({initialize:false});
+      console.log(workspace && await stop({workspace}) ? 'TakeGrain has stopped.' : 'No TakeGrain from this app folder is running in the background. One started from another copy stops from that copy, and npm run serve stops with Ctrl+C.');
     } else {
       const address = await launch();
       console.log(address);
+      if (await outdated(address).catch(() => false)) console.error('TakeGrain was updated after it started. Run "node ph.mjs stop", then open it again to use the new version.');
       if (!process.argv.includes('--no-browser')) {
         if (process.platform === 'win32') execFileSync('rundll32.exe',['url.dll,FileProtocolHandler',address]);
         else execFileSync(process.platform === 'darwin' ? '/usr/bin/open' : 'xdg-open',[address]);

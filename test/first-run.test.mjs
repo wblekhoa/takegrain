@@ -15,6 +15,7 @@ import {promptReady} from '../tooling/production-house/projector/knowledge-libra
 import {catalog} from '../tools/catalog.mjs';
 import {createProductionHouseServer} from '../tooling/production-house/server/server.mjs';
 import {styleCommand} from '../tooling/video/learn-style.mjs';
+import {readIdea} from '../tooling/production-house/projector/style-intent.mjs';
 import {directions} from '../tooling/production-house/projector/style-mix.mjs';
 
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'ph first run '));
@@ -293,6 +294,124 @@ test('PH-DATA-002 offline prompt coverage, unique style guidance and role-aware 
   } finally {await server.close();}
 });
 
+test('PH-DATA-002 a voice-over is sound, not a person talking, so the subject still picks the look',async()=>{
+  const plan=q=>styleCommand(workspace(),['recipe',q]);
+  const main=r=>r.ingredients[0].key;
+  for(const [q,profile] of [['restaurant menu promo with voiceover','food'],['20s square video about a bakery with Vietnamese voiceover','food'],['product ad for headphones with voice-over','product'],['quảng cáo tai nghe có lời đọc thuyết minh','product']]){
+    const r=await plan(q);
+    assert.equal(r.profile,profile,q);
+    assert.ok(!['style:news-package','style:caption-news','style:silent-film'].includes(main(r)),q+' '+main(r));
+    assert.ok(r.ingredients.some(i=>i.key==='technique:audio-dialogue-editing'),q);
+  }
+  assert.equal((await plan('interview with a chef')).profile,'talk');
+  assert.equal(main(await plan('weekly news roundup interview')),'style:news-package');
+});
+test('PH-DATA-002 a look made for one theme needs that theme in the brief',async()=>{
+  const plan=q=>styleCommand(workspace(),['recipe',q]);
+  const main=r=>r.ingredients[0].key;
+  for(const [q,wrong] of [['wedding highlight film','papercut-red'],['quảng cáo giày chạy bộ 15 giây','glass-product'],['15 second ad for running shoes, fast cuts, big text','glass-product'],['fashion lookbook, minimal, vertical','glass-product'],['gym promo, energetic, 15s reels','telestrator'],['real estate house tour 45s vertical','midcentury-toon']])
+    assert.notEqual(main(await plan(q)),'style:'+wrong,q);
+  for(const [q,right] of [['video chúc Tết cho gia đình','papercut-red'],['football match analysis with tactics','telestrator'],['how to clean a washing machine, retro cartoon','midcentury-toon'],['skincare serum ad, clean, 20s','glass-product']])
+    assert.equal(main(await plan(q)),'style:'+right,q);
+});
+test('PH-DATA-002 the reason names only what the card was filed for, and a general look says so',async()=>{
+  const plan=q=>styleCommand(workspace(),['recipe',q]);
+  const music=await plan('music video neon city night');
+  assert.equal(music.fit,'close');
+  assert.match(music.ingredients[0].why,/^music video/);
+  const shoes=await plan('15 second ad for running shoes');
+  assert.equal(shoes.fit,'general');
+  assert.match(shoes.ingredients[0].why,/^General look, not made for this subject/);
+  const bigText=await plan('15 second ad for running shoes, fast cuts, big text');
+  assert.match(bigText.ingredients[0].why,/^big text · /);
+  assert.doesNotMatch(bigText.ingredients[0].why,/running|shoes/);
+  assert.match((await plan('quảng cáo giày chạy bộ 15 giây')).ingredients[0].why,/^Phong cách chung, không dành riêng cho chủ đề này/);
+});
+test('PH-DATA-002 food cards speak of coffee only when the brief does',async()=>{
+  const plan=q=>styleCommand(workspace(),['recipe',q]);
+  const whys=r=>r.ingredients.map(i=>i.why).join(' ');
+  assert.match(whys(await plan('a cozy coffee shop')),/steam/);
+  assert.doesNotMatch(whys(await plan('a bakery opening')),/cup|steam|pouring/);
+});
+
+test('PH-DATA-002 find answers everyday words, keeps accents apart and says when only part of a phrase fits',()=>{
+  const find=(...args)=>JSON.parse(execFileSync(process.execPath,[path.join(APP,'ph.mjs'),'find',...args],{encoding:'utf8',maxBuffer:32*1024*1024}));
+  assert.ok(find('wedding').some(r=>r.id==='film-light-leak'));
+  const vi=find('cưới');
+  assert.ok(vi.length && vi.every(r=>/cưới/i.test([r.title,r.summary,r.vi,r.card].join(' '))),JSON.stringify(vi.map(r=>r.id)));
+  const shop=find('coffee shop');
+  assert.ok(shop.length);
+  assert.ok(shop.every(r=>r.partial && r.matched.length));
+  assert.ok(find('coffee','--with-prompt').some(r=>r.id==='rubber-hose'));
+  assert.ok(find('coffee').every(r=>!r.partial));
+  assert.deepEqual(find('zzzzqq wwwxx'),[]);
+  assert.match(find('transition','--kind','technique','--min-level','2')[0].id,/^transition-/);
+});
+test('PH-DATA-002 find keeps whole accented words, both tone spellings, short words, and falls back to labels',()=>{
+  const find=(...args)=>JSON.parse(execFileSync(process.execPath,[path.join(APP,'ph.mjs'),'find',...args,'--limit','50'],{encoding:'utf8',maxBuffer:32*1024*1024}));
+  const text=r=>[r.title,r.summary,r.vi,r.card].join(' ').toLowerCase();
+  // "chó" (dog) is not "chót" (deadline).
+  assert.ok(find('chó').every(r=>!/chót/.test(text(r))||/chó(?!\p{L})/u.test(text(r))));
+  assert.deepEqual(find('xoá').map(r=>r.id),find('xóa').map(r=>r.id));
+  assert.ok(find('xóa').length);
+  for(const [q,id] of [['cute','crayon-book'],['dễ thương','crayon-book'],['dog','halftone-dossier'],['scary','backrooms'],['đồ ăn','rubber-hose'],['xe cộ','blueprint'],['bé gái','crayon-book']]) {
+    const hits=find(q);
+    assert.ok(hits.slice(0,8).some(r=>r.id===id),q+': '+hits.slice(0,8).map(r=>r.id));
+  }
+  assert.ok(find('the best video for my shop').every(r=>!r.matched?.some(w=>['the','video','for','my'].includes(w))));
+  assert.ok(!find('not for kids').some(r=>r.fit?.topics?.includes('kids')));
+});
+test('PH-DATA-002 a recipe respects a refused subject or voice, and names what is missing',async()=>{
+  const root=workspace();
+  for(const q of ['toy ad but not for kids','quảng cáo đồ chơi không dành cho trẻ em']) {
+    const r=await styleCommand(root,['recipe',q]);
+    assert.notEqual(r.ingredients[0].key,'style:brick-toy',q);
+  }
+  for(const q of ['perfume ad, no English voiceover','perfume ad without any voice-over','quảng cáo nước hoa, không dùng lời đọc']) {
+    const r=await styleCommand(root,['recipe',q]);
+    assert.ok(!r.ingredients.some(i=>i.key.endsWith(':audio-dialogue-editing')),q);
+  }
+  assert.ok((await styleCommand(root,['recipe','perfume ad, no text, with a voice-over'])).ingredients.some(i=>i.key.endsWith(':audio-dialogue-editing')));
+  assert.equal((await styleCommand(root,['recipe','cafe promo'])).fit,'close');
+  assert.ok((await styleCommand(root,['recipe','horror short story'])).missing.includes('horror'));
+  assert.deepEqual((await styleCommand(root,['recipe','luxury perfume ad'])).missing,[]);
+});
+test('PH-DATA-002 camera wording is not a product, and a refusal reaches across "or"',async()=>{
+  const root=workspace();
+  for(const q of ['perfume ad, no camera movement','lipstick ad, no camera moves','perfume ad without camera shake']) {
+    const r=await styleCommand(root,['recipe',q]);
+    assert.equal(r.ingredients[0].key,'style:glass-product',q);
+  }
+  assert.ok(readIdea('review of a new camera').wanted.some(w=>w.id==='product'));
+  for(const q of ['ad without sound or music','video không có lời hay âm nhạc']) assert.ok(readIdea(q).avoided.includes('music'),q);
+  assert.ok(readIdea('sad or happy music').wanted.some(w=>w.id==='music'));
+  assert.deepEqual((await styleCommand(root,['recipe','perfume ad, not boring'])).missing,[]);
+});
+test('PH-DATA-002 what the brief states outlives a refusal of something else',async()=>{
+  const root=workspace(),key=async q=>{const r=await styleCommand(root,['recipe',q]);return [r.ingredients[0].key,r.ingredients.some(i=>i.key.endsWith(':audio-dialogue-editing'))];};
+  for(const tail of ['no camera zoom','no camera pans','no camera pan or zoom','no camera or text','no camera movement or text','no music, text or voiceover','no dolly, crane or drone shots','no drone shots','no drone footage','no captions','no people, animals or kids'])
+    assert.deepEqual(await key('perfume ad, '+tail),['style:glass-product',false],tail);
+  for(const q of ['quảng cáo nước hoa, không nhạc, chữ hay lời đọc','quảng cáo nước hoa, không có nhạc hay chữ hay lời đọc']) assert.deepEqual(await key(q),['style:glass-product',false],q);
+  assert.equal((await key('perfume ad, no text, voiceover in Vietnamese'))[1],true);
+  const ids=q=>readIdea(q).wanted.map(w=>w.id);
+  assert.ok(ids('bold ad, no captions').includes('bold'));
+  assert.ok(!ids('product ad, no camera movement').includes('event'));
+  for(const id of ['people','animal','kids']) assert.ok(readIdea('calm film, no people, animals or kids').avoided.includes(id),id);
+  // The mood itself can still be refused next to a subject that suggests it.
+  assert.ok(readIdea('chuyện ma nhưng không rùng rợn').avoided.includes('scary'));
+});
+test('PH-DATA-002 a themed look stays open to every ordinary wording of its theme',async()=>{
+  const root=workspace(),key=async q=>(await styleCommand(root,['recipe',q])).ingredients[0]?.key;
+  for(const q of ['jewelry ad','diamond necklace commercial','pearl earrings ad','luxury watch ad','shampoo ad','sunscreen ad','nail polish promo','hair oil ad','lip balm ad','quảng cáo nhẫn kim cương','quảng cáo kem chống nắng','quảng cáo dầu gội 15 giây','quảng cáo đồng hồ cao cấp']) assert.equal(await key(q),'style:glass-product',q);
+  for(const q of ['running shoes ad','quảng cáo giày chạy bộ','fashion lookbook','handbag ad','quảng cáo váy cưới','clothing sale']) assert.notEqual(await key(q),'style:glass-product',q);
+  for(const q of ['sports analysis video','basketball play breakdown','phân tích trận bóng chuyền','trận chung kết']) assert.equal(await key(q),'style:telestrator',q);
+  // "Avoid" refuses when it opens a later part. In advice it names the subject.
+  for(const q of ['calm film, avoid music','calm film but avoid music']) assert.ok(readIdea(q).avoided.includes('music'),q);
+  for(const [q,id] of [['5 ways to avoid debt','money'],['avoid the flu this winter','health'],['how to avoid back pain at the gym','health']]) assert.deepEqual([readIdea(q).avoided,readIdea(q).wanted.some(w=>w.id===id)],[[],true],q);
+  assert.equal(await key('5 ways to avoid debt'),'style:whiteboard');
+  assert.equal(await key('quảng cáo kính mát'),'style:glass-product');
+  assert.equal(await key('ghost story for halloween'),'style:shadow-puppet');
+});
 test('PH-DATA-002 local brief recipes explain real cards, respect exclusions and handle missing intent',async()=>{
   const root=workspace();
   const plan=q=>styleCommand(root,['recipe',q]);

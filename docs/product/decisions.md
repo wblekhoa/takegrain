@@ -4,13 +4,17 @@ type: decisions
 product: production-house
 title: "Quyết định kiến trúc"
 status: active
-updated: 2026-12-28
+updated: 2027-01-01
 summary: "Kho độc lập, hồ sơ ngoài Git và bộ kết nối tương thích."
 tags: [area/video, area/publish]
 export: []
 ---
 
 # Quyết định kiến trúc
+
+**2027-01-01** · PH-DATA-004 · Chủ sản phẩm yêu cầu một hệ thông tin chắt lọc, có mã ngắn liên kết nhau để AI đọc nhanh rồi đề xuất đúng mục tiêu. Chọn cách sinh bản đồ từ nhãn sẵn có thay vì viết tay, để một dữ kiện chỉ có một nơi sửa. Thẻ gốc và giao diện giữ nguyên. Bảng mã và cách xếp hạng là lựa chọn mặc định, chờ chủ sản phẩm xác nhận. Gỡ bằng cách xóa `tools/library-map.mjs`, hai tệp sinh ra và lệnh `map`.
+
+**2027-01-01** · PH-DATA-002 · Khi không có thẻ hợp chủ đề, công thức nói rõ đó là phong cách dùng chung thay vì mượn từ trong brief làm lý do. Đổi lại, một số brief nhận lời thừa nhận thiếu thẻ thay cho một gợi ý nghe có vẻ khớp.
 
 **2026-12-28** · PH-DATA-003 · Giữ luồng lập kế hoạch trên bản cài sạch bằng cách dùng bộ chọn thẻ hiện có và mẫu theo chủ đề. Trợ lý AI của người dùng có thể thay phác thảo bằng phân cảnh riêng qua JSON. Tách tiến độ thủ công khỏi trạng thái bản dựng để tránh coi việc đánh dấu là duyệt phim. Có thể bỏ giao diện trợ lý và vẫn đọc dự án nháp bằng danh sách dự án cũ.
 

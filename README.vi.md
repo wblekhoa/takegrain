@@ -11,6 +11,17 @@ Sản xuất video cùng AI trên máy của bạn. Xem hai phim 35 giây **POP.
   <img src="docs/images/films.webp" width="1200" alt="Vài đoạn trong phim POP. và BLOOM.: robot đồ chơi, quả bóng lăn trên đường ray, bông hoa mỉm cười và bảng chốt nhiều màu">
 </picture>
 
+## TakeGrain làm được gì
+
+| TakeGrain làm | TakeGrain không làm |
+|---|---|
+| Gợi ý phong cách và kỹ thuật cho ý tưởng của bạn, kèm lý do | Cắt dựng clip của bạn |
+| Viết prompt và phân cảnh để bạn đưa cho AI hoặc phần mềm dựng đang dùng | Tạo giọng đọc, hình ảnh hay clip |
+| Xếp MP4 của bạn vào dự án, kèm ghi chú, phiên bản và danh sách việc | Chấm video hay, dở hoặc đã đủ để đăng |
+| Lên lịch đăng và đọc số liệu kênh do bạn nhập vào | Tự đăng bài khi bạn chưa nối tài khoản và chưa duyệt |
+
+Không cần tài khoản hay API key. Bạn dùng trợ lý AI của mình.
+
 ## Bắt đầu cùng AI
 
 Bạn cần [Node.js 22 trở lên](https://nodejs.org/). Nếu chưa dùng Git, chọn **Code**, rồi **Download ZIP**, giải nén và mở thư mục có `ph.mjs`. Nếu có Git, chạy hai lệnh sau.
@@ -22,7 +33,7 @@ cd takegrain
 
 Mở thư mục vừa tải trong công cụ AI có thể đọc tệp và chạy lệnh trên máy. Dán đoạn này vào chat. Bạn có thể thay quảng cáo nước hoa bằng ý tưởng của mình.
 
-> Đọc README.vi.md và docs/AI.md. Kiểm tra Node và chạy node ph.mjs doctor --check. Giữ kho hiện có. Nếu chưa có kho, khởi tạo hai phim mẫu. Mở web local và cho tôi địa chỉ thực tế. Chỉ tôi nơi quản lý video, tài nguyên và lịch đăng. Dùng style recipe để đề xuất công thức quảng cáo nước hoa 20 giây khổ dọc, giải thích lựa chọn và đề xuất một cảnh thử. Chưa cài gói, đồng bộ nguồn, render hoặc đăng bài.
+> Đọc AGENTS.md, README.vi.md và docs/AI.md. Kiểm tra Node và chạy node ph.mjs doctor --check. Giữ kho hiện có. Nếu chưa có kho, khởi tạo hai phim mẫu. Mở web local và cho tôi địa chỉ thực tế. Chỉ tôi nơi quản lý video, tài nguyên và lịch đăng. Dùng style recipe để đề xuất công thức quảng cáo nước hoa 20 giây khổ dọc, giải thích lựa chọn và đề xuất một cảnh thử. Chưa cài gói, đồng bộ nguồn, render hoặc đăng bài.
 
 TakeGrain dùng AI mà bạn đang mở. Bạn có thể tự dùng giao diện và dòng lệnh mà không cần API key hay `npm install`.
 
@@ -44,7 +55,7 @@ Nếu trình duyệt chưa mở, dán nguyên địa chỉ `http://127.0.0.1:…
 
 - **macOS** · bấm đúp `TakeGrain.command`. Chạy `node ph.mjs open --desktop` một lần để đặt lối tắt lên Desktop.
 - **Windows** · bấm đúp `TakeGrain.cmd`.
-- **Terminal** · chạy `npm start`. Muốn chủ động dừng máy chủ, dùng `npm run serve` rồi Ctrl+C. Mở địa chỉ TakeGrain in ra trên máy.
+- **Terminal** · chạy `npm start`. TakeGrain chạy nền cho tới khi bạn gõ `node ph.mjs stop`. Muốn chạy ngay trong terminal, dùng `npm run serve` rồi Ctrl+C. Mở địa chỉ TakeGrain in ra trên máy.
 
 Giao diện dùng tiếng Anh. Chọn **VI** ở cuối thanh bên, hoặc góc trên bên phải trên điện thoại, để đổi sang tiếng Việt. TakeGrain nhớ lựa chọn này trên trình duyệt.
 
@@ -111,7 +122,7 @@ Lần đầu mở hoặc chạy `doctor`, TakeGrain tạo **`~/TakeGrain/Data`**
 
 - `projects/` chứa từng video, kịch bản, footage và kết quả. `output/` chứa bản lưu học từ đánh giá. `shared/video/references/` chứa danh mục tham khảo cá nhân.
 - Dùng `node ph.mjs use "/đường/dẫn/tuyệt/đối/kho-mới"` với một đường dẫn chưa tồn tại hoặc kho TakeGrain đã khởi tạo. Đóng các tab TakeGrain cũ trước khi đổi kho để tránh tải tài nguyên của phiên mới. Mở lại TakeGrain và kiểm tra `doctor`. Lệnh này chọn kho, không chuyển hay sao chép dự án cũ. Biến `PH_DATA_DIR` đặt đường dẫn riêng cho một phiên và được ưu tiên hơn hồ sơ.
-- Người dùng chung tài khoản máy nên chọn kho riêng cho từng người. Các bản clone cùng tài khoản dùng chung vị trí mặc định. Sao lưu thư mục dữ liệu riêng. Khi cập nhật mã, dùng `git pull --ff-only` rồi khởi động lại máy chủ. Đừng để dữ liệu cá nhân vào repo.
+- Người dùng chung tài khoản máy nên chọn kho riêng cho từng người. Các bản clone cùng tài khoản dùng chung vị trí mặc định. Sao lưu thư mục dữ liệu riêng. Khi cập nhật mã, chạy `git pull --ff-only`, rồi `node ph.mjs stop`, rồi `npm start`. Đừng để dữ liệu cá nhân vào repo.
 
 ## Phạm vi bản cài
 

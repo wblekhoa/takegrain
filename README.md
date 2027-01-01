@@ -4,11 +4,22 @@
 
 A local video studio for you and your AI assistant. Start from an idea, find a style, borrow single techniques from finished films, and copy a ready prompt into the AI you already use. Bring your own MP4s into projects, inspect drafts in the browser, plan posts and review channel results.
 
+## What it does
+
+| TakeGrain does | TakeGrain does not |
+|---|---|
+| Suggest a look and techniques for your idea, with the reason for each | Cut or edit your clips |
+| Write a prompt and a storyboard for the AI or editor you already use | Generate voices, pictures or video clips |
+| Keep your MP4s in projects, with notes, versions and a production checklist | Judge whether a video is good or ready to publish |
+| Plan posts on a calendar and read channel numbers you import | Post anything until you connect an account and approve the post |
+
+It needs no account and no API key. You bring the AI assistant.
+
 ## Start with an AI assistant
 
 Open the cloned or unzipped folder in an assistant that can read files and run local commands. Paste this into chat. Replace the perfume ad with your own idea if you like.
 
-> Read docs/AI.md. Check Node and run node ph.mjs doctor --check. Keep my current data folder. If uninitialized, create the sample workspace. Open the local web app and give me its actual address. Show me where to find my videos, resources and calendar. Use style recipe to explain a 20-second portrait perfume ad. Show me one short test plan. Do not install packages, render, sync external data or publish.
+> Read AGENTS.md and docs/AI.md. Check Node and run node ph.mjs doctor --check. Keep my current data folder. If uninitialized, create the sample workspace. Open the local web app and give me its actual address. Show me where to find my videos, resources and calendar. Use style recipe to explain a 20-second portrait perfume ad. Show me one short test plan. Do not install packages, render, sync external data or publish.
 
 [AI guide](docs/AI.md) · [Install and open TakeGrain](#start) · [Manage an existing video](#bring-your-own-video) · [Plan a post](#plan-a-post)
 
@@ -69,7 +80,7 @@ In **Channels > Profile**, create a manual channel and choose its time zone. In 
 
 Registering a video does not create a post. A local draft or approval never uploads an MP4. For a manual channel, schedule on the platform separately. Import measurements via **Channels > Data**, then open **Performance**. [Data formats and optional connections](docs/COMMUNICATIONS.md).
 
-To run in the foreground, use `npm run serve`, open the exact local URL printed by the terminal and press Ctrl+C when finished. The port can vary. Keep the server running while using the browser.
+`npm start` keeps TakeGrain running in the background. To stop it, run `node ph.mjs stop`. To run in the foreground, use `npm run serve`, open the exact local URL printed by the terminal and press Ctrl+C when finished. The port can vary. Keep the server running while using the browser.
 
 ## Useful commands
 
@@ -92,7 +103,7 @@ To run in the foreground, use `npm run serve`, open the exact local URL printed 
 
 Your projects live in `~/TakeGrain/Data`, outside this folder, so updating the app does not touch them. If you already have a `Production House` folder, the app keeps using it. Use `node ph.mjs use "/full/path/to/a-new-folder"` to choose another place. Keep personal files out of this repository.
 
-To update, run `git pull --ff-only` and restart the app.
+To update, run `git pull --ff-only`, then `node ph.mjs stop`, then `npm start`.
 
 ## What is included
 
