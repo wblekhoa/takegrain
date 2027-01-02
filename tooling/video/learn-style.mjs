@@ -151,7 +151,7 @@ export async function styleCommand(root,[action='list',...args],locale) {
     const prompts=techniquePrompts(root);
     const ingredients=rows.map(({it,role,why})=>({key:key(it),title:it.title,role,why,quality:assess(it,root,prompts)}));
     const prepared=rows.map(row=>row.it.kind==='technique' && !row.it.promptText && prompts.has(row.it.id)
-      ? {...row,it:{...row.it,promptText:prompts.get(row.it.id),sourceLabel:'EditAtlas'}} : row);
+      ? {...row,it:{...row.it,promptText:prompts.get(row.it.id),sourceLabel:row.it.sourceLabel ?? 'EditAtlas'}} : row);
     return {...plan,ingredients,...composePrompt(prepared,brief)};
   }
   if (action==='suggest') {

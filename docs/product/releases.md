@@ -12,6 +12,10 @@ export: []
 
 # Lịch sử phiên bản
 
+## 2027-01-02 · Nội dung thư viện
+
+PH-DATA-002 thêm prompt tự viết cho 56 mẫu dựng ngắn và 9 phong cách còn thiếu, nên mọi thẻ mà `map` gợi ý đều có prompt. Lệnh `style`, `project` và `find` trả lời cùng ngôn ngữ với yêu cầu, và nói rõ thẻ nào chỉ có tên và liên kết. Lời từ chối ở đầu câu và danh sách kết bằng "và" được đọc đúng, công thức bỏ mọi lớp bị từ chối. Trang điều khoản liệt kê giấy phép của 21 công cụ. README mở đầu bằng 61 phong cách, hai phim mẫu chuyển xuống làm ví dụ.
+
 ## 2027-01-01 · Dễ hiểu cho người mới và AI, bản cục bộ
 
 PH-DATA-004 thêm [bản đồ thư viện](../LIBRARY-MAP.md) có mã ngắn và lệnh `map`. PH-DATA-002 sửa gợi ý lệch chủ đề, lý do mượn từ của brief và tìm kiếm theo lời thường. Ô tìm trên web phân biệt từ có dấu theo cùng cách. PH-DATA-001 thêm lệnh `stop` và lời nhắc sau khi cập nhật. README nêu rõ việc làm được và không làm được. Thêm `AGENTS.md` và `CLAUDE.md` cho trợ lý AI.

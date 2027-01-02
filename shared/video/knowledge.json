@@ -81,7 +81,8 @@
         "shared/video/knowledge.json",
         "https://edit.trysometh.ing/techniques/motion-ball-bounce"
       ],
-      "job": "pacing"
+      "job": "pacing",
+      "sourceLabel": "TakeGrain"
     },
     {
       "title": "Archive Light Table · 档案灯台",

@@ -4,6 +4,10 @@
 
 A local video studio for you and your AI assistant. Start from an idea, find a style, borrow single techniques from finished films, and copy a ready prompt into the AI you already use. Bring your own MP4s into projects, inspect drafts in the browser, plan posts and review channel results.
 
+![24 of the styles in TakeGrain: watercolour, blueprint, pixel art, silent film, paper cut, charts, product screens and more](docs/images/styles.webp)
+
+**61 styles to start from**: 18 film and documentary, 17 hand-drawn, 11 graphic, 10 in 3D and 5 for screens and data. Each one has a prompt to copy. Two of them, POP. and BLOOM., are also finished films with their full code.
+
 ## What it does
 
 | TakeGrain does | TakeGrain does not |
@@ -22,13 +26,6 @@ Open the cloned or unzipped folder in an assistant that can read files and run l
 > Read AGENTS.md and docs/AI.md. Check Node and run node ph.mjs doctor --check. Keep my current data folder. If uninitialized, create the sample workspace. Open the local web app and give me its actual address. Show me where to find my videos, resources and calendar. Use style recipe to explain a 20-second portrait perfume ad. Show me one short test plan. Do not install packages, render, sync external data or publish.
 
 [AI guide](docs/AI.md) · [Install and open TakeGrain](#start) · [Manage an existing video](#bring-your-own-video) · [Plan a post](#plan-a-post)
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/films-still.webp">
-  <img src="docs/images/films.webp" width="1200" alt="Moments from POP. and BLOOM.: a toy robot, a ball on a track, a smiling flower and a wall of coloured pegs">
-</picture>
-
-Two 35-second sample films, **POP.** and **BLOOM.**, come with their full scene code, music and recipes.
 
 ![TakeGrain, Explore page: start from an idea, a mood or a subject](docs/images/explore.png)
 
@@ -58,7 +55,7 @@ In **Explore**, open **Start with AI**. Choose **Try the sample brief** to see s
 
 1. In **Explore**, enter “20-second vertical perfume ad, glass bottle, no text”. In **Styles**, expand **Suggested recipe** to see the reason for each choice.
 2. Choose **Add recipe to mixer**, review the roles and edit the brief. **Copy for AI** prepares a prompt for your own assistant. Planning runs locally without an AI service.
-3. Open **What’s inside > Resource quality** to browse cards with prompts. The seeded installation has 118 techniques and 52 styles with prompts, including two sample films. Counts change with your data.
+3. Open **What’s inside > Resource quality** to browse cards with prompts. The seeded installation has 118 techniques, 61 styles and 56 short edits with prompts, including two sample films. Counts change with your data.
 
 ## Plan a video project
 
@@ -105,9 +102,18 @@ Your projects live in `~/TakeGrain/Data`, outside this folder, so updating the a
 
 To update, run `git pull --ff-only`, then `node ph.mjs stop`, then `npm start`.
 
+## Two finished films to take apart
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/films-still.webp">
+  <img src="docs/images/films.webp" width="1200" alt="Moments from POP. and BLOOM.: a toy robot, a ball on a track, a smiling flower and a wall of coloured pegs">
+</picture>
+
+**POP.** and **BLOOM.** are 35-second 3D toy films with their full scene code, music and recipes. They are examples of the workflow, not the look your video has to have. The other 59 styles are a prompt and an illustration: you make the film with your own AI or editor.
+
 ## What is included
 
-- Two sample films, 59 other styles, 1,858 techniques, 56 short editing styles, 22 templates and 21 tool and method notes. Many entries are a name, a short note and a link; the full work stays at its source.
+- Two sample films, 59 other styles, 1,858 techniques, 56 short editing styles, 22 templates and 21 tool and method notes. Of the techniques, 118 have a prompt written for TakeGrain; the other 1,740 are a name and a link, and the method stays at its source. Sound cards describe how to make a sound: no sound files are included.
 - Channel planning with CSV import. YouTube and Buffer connections are optional, and you connect your own accounts.
 - **References**, **Showcase** and **Sound** start empty. Your own material goes there.
 

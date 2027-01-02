@@ -10,11 +10,13 @@ import {catalog} from './tools/catalog.mjs';
 import {audit,techniquePrompts} from './tools/resource-quality.mjs';
 import {duplicates} from './tools/data-audit.mjs';
 import {planProject,createProject,readPlan,updatePlan} from './tools/project-assistant.mjs';
+import {inLanguage,requestLanguage} from './tools/cli-language.mjs';
 import {channels} from './tools/channels.mjs';
 import {runCli} from './tooling/production-house/cli.mjs';
 
 const [action='help',...args]=process.argv.slice(2);
 function print(value){console.log(JSON.stringify(value,null,2));}
+const printPlan=plan=>print(inLanguage(plan,plan.language ?? requestLanguage(plan.idea ?? '')));
 function run(file,flags) {
   const result=spawnSync(process.execPath,[path.join(APP,file),...flags],{cwd:APP,stdio:'inherit'});
   process.exitCode=result.status??1;
@@ -73,12 +75,12 @@ try {
         }
         const {idea,title,language,fingerprint,outputSeconds,outputRatio,scenes}=JSON.parse(Buffer.concat(chunks).toString());
         if(!Array.isArray(scenes)||!fingerprint)throw Error('Use the fingerprint from project plan and include scenes.');
-        print(await createProject(root,{idea,title,language,fingerprint,outputSeconds,outputRatio},scenes));
+        printPlan(await createProject(root,{idea,title,language,fingerprint,outputSeconds,outputRatio},scenes));
       } else if(['plan','create'].includes(op)&&args.length===2){
-        print(await (op==='plan'?planProject:createProject)(root,{idea:slug}));
-      } else if(op==='show' && args.length===2)print(readPlan(root,slug));
+        printPlan(await (op==='plan'?planProject:createProject)(root,{idea:slug}));
+      } else if(op==='show' && args.length===2)printPlan(readPlan(root,slug));
       else if(rest.length===1 && (op==='revise'||(op==='step'&&['done','open'].includes(rest[0])))){
-        print(updatePlan(root,{slug,revision:Number(rev),step,...(op==='revise'?{action:rest[0]}:{done:rest[0]==='done'})}));
+        printPlan(updatePlan(root,{slug,revision:Number(rev),step,...(op==='revise'?{action:rest[0]}:{done:rest[0]==='done'})}));
       } else throw Error('project plan|create "<idea>" | show <slug> | step <slug> <revision> <task> done|open | revise <slug> <revision> <shot> "<action>"');
       break;
     }
@@ -90,7 +92,7 @@ try {
       if(result.errors?.length) process.exitCode=1;
       break;
     }
-    case 'style': print(await styleCommand(workspace(),args));break;
+    case 'style': print(inLanguage(await styleCommand(workspace(),args),requestLanguage(args.slice(1,args[0]==='mix'?2:undefined))));break;
     case 'resources': {
       if(args.length!==1 || args[0]!=='audit') throw Error('resources audit');
       const root=workspace({initialize:false});

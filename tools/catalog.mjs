@@ -12,9 +12,10 @@ function describe(data) {
   const guides=json(path.join(APP,'shared/video/style-guides.json'));
   for(const it of data.items) {
     // Overlay after source merging so a local exercise never changes source identity.
-    if(it.kind==='style' && !it.sample && !it.promptText && Object.hasOwn(guides,it.id)) {
+    if(['style','editstyle'].includes(it.kind) && !it.sample && !it.promptText && Object.hasOwn(guides,it.id)) {
       it.promptText=guides[it.id];
       it.guide=true;
+      delete it.genericExercise;
       it.sourceLabel??='TakeGrain';
     }
     const row=Object.hasOwn(styles,it.kind+':'+it.id) && styles[it.kind+':'+it.id];

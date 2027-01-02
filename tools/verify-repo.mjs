@@ -6,6 +6,7 @@ import {APP} from '../workspace.mjs';
 const git=(...args)=>execFileSync('git',args,{cwd:APP,maxBuffer:24*1024*1024});
 const approved=new Map([
   ['docs/images/explore.png','6392eeab84dec576b1f4504c2dcb5ecf212d260668c6c1700b89fe420103789a'],
+  ['docs/images/styles.webp','952081eef01b1134cdaf4de35f9df429b038ed7ccd221fa57c13c124aa9d74ee'],
   ['docs/images/films.webp','ae0f8de7e43c0c903252cd83b07e7454aa0566550d24ae42c88a9ea922e7011b'],
   ['docs/images/films-still.webp','df6438cf8fd082eb94820dc9b36bf9250b510894383f5aa0e9be5f65f41e34e6'],
   ['tooling/production-house/projector/live-testimonial.webp','28d16f7bea2a525678d3b9e680a4fd815509f91bb4a59f2b993507f204cbc954'],

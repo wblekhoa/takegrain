@@ -553,11 +553,42 @@ export const fold = s => String(s ?? '').toLowerCase().normalize('NFD').replace(
 // A refusal covers the next words, and what follows an "or". It ends at "but" or "and". "Not only" refuses nothing.
 const word = '(?: (?!(?:but|and|nhung|ma|va)\\b)\\w+)';
 const refusal = new RegExp('\\b(?:no|not(?! only)|without|dont|don t|khong(?! chi)|ko)' + word + '{0,2}(?:' + word + '{0,3} (?:or|nor|hay|hoac)' + word + '?)* $');
-/** "No music, captions or transitions" refuses all three, so its commas read as "or".
+/** "No music, captions or transitions" refuses all three, so its commas read as "or". "And" closes such a list only when its
+ * items are the same kind of thing: "no kids, pets and food" refuses three, "no text, dark and elegant" refuses one.
  * "Avoid" refuses when it opens a later part ("calm, avoid music"). In "ways to avoid debt" it names the subject. */
-const lists = query => String(query ?? '').replace(/([,.;!?\n]\s*|\b(?:but|and|please)\s+)avoid\b/gi, '$1no').replace(/(?<![\p{L}\p{N}])(?:no|not|without|không|khong|ko|đừng|tránh)\s[^,.;!?\n]*(?:,\s*[^\s,.;!?]+(?:\s[^\s,.;!?]+){0,2}){1,4}\s(?:or|nor|hay|hoặc|hoac)\s/giu, part => part.replace(/,/g, ' or'));
+const later = /([,.;!?\n]\s*|\b(?:but|and|please)\s+)avoid\b/gi;
+// "Avoid kids, a calm film" opens with a refusal. "Avoid scams, a guide for parents" opens with its subject: nobody wants a scam.
+const opening = /^(\s*(?:please\s+)?)avoid(?=\s+([^,.;!?\n]+)[,.;!?\n]\s*[\p{L}\p{N}])/iu;
+const hazard = /\b(?:scams?|frauds?|phishing|debts?|burnout|stress|mistakes?|errors?|injur(?:y|ies)|accidents?|risks?|dangers?|traps?|fees?|taxes|fines|penalt(?:y|ies)|waste|infections?|virus(?:es)?|diseases?|illness|heatstroke|sunburn|back pain|spam|hackers?|malware|conflicts?|fires?|drowning|falls?|delays?|traffic)\b/i;
+const no = '(?<![\\p{L}\\p{N}])(?:no|not|without|không|khong|ko|đừng|tránh)\\s';
+const items = '[^,.;!?\\n]*(?:,\\s*[^\\s,.;!?]+(?:\\s[^\\s,.;!?]+){0,2}){1,4}\\s';
+const orList = new RegExp(no + items + '(?:or|nor|hay|hoặc|hoac)\\s', 'giu');
+// The shortest list that reaches an "and": "no kids, pets and food, dark and elegant" closes at food, not at elegant.
+const shortItems = items.replace('{0,2}', '{0,2}?').replace('{1,4}', '{1,4}?');
+const andList = new RegExp('(' + no + ')(' + shortItems + ')(?:and|và|va|&)(?=\\s+([^,.;!?\\n]+))', 'giu');
+const layer = /^(?:text|titles?|captions?|subtitles?|music|songs?|sounds?|audio|voice ?overs?|narration|dialogue|logos?|effects?|transitions?|chu|tieu de|phu de|nhac|am thanh|tieng|loi doc|loi dan|thuyet minh|hieu ung|chuyen canh)$/;
+/** What one item of a refusal is: a layer of the video, a subject, or a heavy mood. An item the library does not know is none of them. */
+function kinds(item) {
+  const words = plain(item).split(' ').filter(w => !carry.has(w)).join(' '), found = new Set();
+  if (layer.test(fold(words))) found.add('layer');
+  for (const { id, term, implied } of readIdea(words).wanted) if (!implied && fold(term) === fold(words)) {
+    if (facetOf[id] === 'topics') found.add('subject');
+    if (id === 'sad' || id === 'scary') found.add('heavy');
+  }
+  return found;
+}
+function closesList(list, rest) {
+  const words = rest.trim().split(/\s+/), parts = list.split(',').map(kinds);
+  return [3, 2, 1].some(n => words.length >= n && [...kinds(words.slice(0, n).join(' '))].some(kind => parts.every(part => part.has(kind))));
+}
+const lists = query => String(query ?? '').replace(opening, (all, lead, what) => hazard.test(what) ? all : lead + 'no').replace(later, '$1no')
+  .replace(orList, part => part.replace(/,/g, ' or'))
+  .replace(andList, (all, start, list, rest) => closesList(list, rest) ? start + list.replace(/,/g, ' or') + 'or' : all);
+const clauses = query => lists(query).replace(/đừng|tránh/giu, 'không').split(/[,.;!?\n]+/).map(fold);
+/** Does the idea refuse this by name, alone or anywhere in a list? "Without music, text or captions" refuses captions. */
+export const refusesTo = (query, said) => clauses(query).some(clause => new RegExp('\\b(?:no|without|avoid|exclude|not|khong|tranh|bo)(?:(?: (?!(?:but|and|nhung|ma|va)\\b)\\w+){1,3} (?:or|nor|hay|hoac))*(?: (?:dung|co|su dung|them|any|using))? (?:' + said + ')\\b').test(clause));
 /** Does the idea ask for this, at least once without refusing it? `said` is a pattern over folded text. "No English voice-over" and "không dùng lời đọc" refuse. */
-export const asks = (query, said) => lists(query).replace(/đừng|tránh/giu, 'không').split(/[,.;!?\n]+/).map(fold).some(clause =>
+export const asks = (query, said) => clauses(query).some(clause =>
   [...clause.matchAll(new RegExp('\\b(?:' + said + ')\\b', 'g'))].some(hit => !refusal.test(clause.slice(0, hit.index))));
 /** A voice-over is a sound requirement. It says nothing about the subject, or about a person on camera. */
 export const hasVoice = query => asks(query, 'voice ?overs?|narration|narrated|loi dan|loi doc|thuyet minh|long tieng');
@@ -627,8 +658,9 @@ export function readIdea(query) {
     while (no >= read && at - no < 5 && carry.has(tokens[no])) no--;
     // "không rùng rợn hay buồn" refuses both.
     // So does "without sound or music", where the first word is not a label.
-    const since = tokens.slice(read, Math.max(read, no));
-    const listed = no >= read && /^(?:hay|hoặc|hoac|or|nor)$/.test(tokens[no]) && since.length < 5 && !since.some(w => /^(?:\||but|and|nhưng|nhung|mà|và|va)$/.test(w)) && (refusedLast || since.some((w, i) => refuses(tokens, read + i)));
+    // Only its own clause counts: "perfume ad, no text or music" has a comma since the last label.
+    const from = Math.max(read, tokens.lastIndexOf('|', no) + 1), since = tokens.slice(from, Math.max(from, no));
+    const listed = no >= read && /^(?:hay|hoặc|hoac|or|nor)$/.test(tokens[no]) && since.length < 5 && !since.some(w => /^(?:but|and|nhưng|nhung|mà|và|va)$/.test(w)) && ((refusedLast && from === read) || since.some((w, i) => refuses(tokens, from + i)));
     const refused = listed || (no >= read && refuses(tokens, no));
     refusedLast = refused;
     const term = tokens.slice(at, at + size).join(' ');

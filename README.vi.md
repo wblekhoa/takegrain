@@ -2,14 +2,13 @@
 
 [English](README.md) · **Tiếng Việt**
 
-Sản xuất video cùng AI trên máy của bạn. Xem hai phim 35 giây **POP.** và **BLOOM.**, tách từng kỹ thuật, phối thành ý tưởng mới rồi lưu công thức bạn thích. Bạn cũng có thể đưa MP4 của mình vào dự án, xem bản dựng trên web local, quản lý tài nguyên, lên lịch và đọc số liệu kênh.
+Sản xuất video cùng AI trên máy của bạn. Chọn một trong 61 phong cách, mượn từng kỹ thuật, phối thành ý tưởng mới rồi lưu công thức bạn thích. Bạn cũng có thể đưa MP4 của mình vào dự án, xem bản dựng trên web local, quản lý tài nguyên, lên lịch và đọc số liệu kênh.
 
 **Dùng cùng AI** · [Hướng dẫn cho AI](docs/AI.md) · [Quản lý video có sẵn](#quản-lý-video-có-sẵn) · [Xem lịch đăng](#xem-lịch-đăng)
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/films-still.webp">
-  <img src="docs/images/films.webp" width="1200" alt="Vài đoạn trong phim POP. và BLOOM.: robot đồ chơi, quả bóng lăn trên đường ray, bông hoa mỉm cười và bảng chốt nhiều màu">
-</picture>
+![24 phong cách trong TakeGrain: màu nước, bản vẽ kỹ thuật, pixel, phim câm, cắt giấy, biểu đồ, màn hình sản phẩm và nhiều nữa](docs/images/styles.webp)
+
+**61 phong cách để bắt đầu**: 18 phim và tài liệu, 17 vẽ tay, 11 đồ họa, 10 dạng 3D và 5 cho màn hình, số liệu. Mỗi phong cách có sẵn prompt để sao chép. Hai trong số đó, POP. và BLOOM., còn là phim hoàn chỉnh kèm đủ mã.
 
 ## TakeGrain làm được gì
 
@@ -63,6 +62,15 @@ Trang **Explore** mở đầu tiên. Gõ ý tưởng hoặc chọn một ảnh g
 
 Trong **Library → Styles**, tìm BLOOM., mở phim rồi chọn **Use as a template**. Đổi một vai trò rồi chọn **Copy for AI**. Bản xem thử là 360×640, 30 fps. Mã cảnh, âm nhạc và công thức nằm trong [hai dự án mẫu](examples/projects/demo).
 
+## Hai phim hoàn chỉnh để mổ xẻ
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/films-still.webp">
+  <img src="docs/images/films.webp" width="1200" alt="Vài đoạn trong phim POP. và BLOOM.: robot đồ chơi, quả bóng lăn trên đường ray, bông hoa mỉm cười và bảng chốt nhiều màu">
+</picture>
+
+**POP.** và **BLOOM.** là hai phim đồ chơi 3D dài 35 giây, kèm đủ mã cảnh, âm nhạc và công thức. Đây là ví dụ về cách làm, video của bạn không cần giống chúng. 59 phong cách còn lại gồm prompt và hình minh họa: bạn dựng phim bằng AI hoặc phần mềm của mình.
+
 ## Từ ý tưởng đến dự án
 
 1. Trong **Khám phá**, nhập “Quảng cáo nước hoa 20 giây, khổ dọc, chai thủy tinh, không chữ” và chọn **Lập kế hoạch**.
@@ -78,7 +86,7 @@ Trong **Khám phá**, mở **Bắt đầu cùng AI**. Bấm **Thử ý tưởng 
 
 Trong **Khám phá**, nhập “Quảng cáo nước hoa cao cấp 20 giây, khổ dọc, không chữ”. Sang **Phong cách**, mở **Công thức đề xuất** để xem lý do chọn từng thẻ. Chọn **Thêm vào bộ phối**, kiểm tra vai trò, sửa prompt rồi chọn **Sao chép cho AI**. Công thức được chọn trên máy bằng quy tắc và tài nguyên có sẵn.
 
-Trong **Kho có gì > Chất lượng tài nguyên**, bấm **Kỹ thuật** hoặc **Phong cách** để lọc các mục có prompt. Bản cài với hai phim mẫu có 118 kỹ thuật và 52 phong cách kèm prompt. Số mục thực tế tùy kho đang mở.
+Trong **Kho có gì > Chất lượng tài nguyên**, bấm **Kỹ thuật** hoặc **Phong cách** để lọc các mục có prompt. Bản cài với hai phim mẫu có 118 kỹ thuật, 61 phong cách và 56 mẫu dựng ngắn kèm prompt. 1.740 kỹ thuật còn lại chỉ có tên và liên kết tới nguồn. Số mục thực tế tùy kho đang mở.
 
 ## Quản lý video có sẵn
 

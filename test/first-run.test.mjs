@@ -16,7 +16,8 @@ import {catalog} from '../tools/catalog.mjs';
 import {createProductionHouseServer} from '../tooling/production-house/server/server.mjs';
 import {styleCommand} from '../tooling/video/learn-style.mjs';
 import {readIdea} from '../tooling/production-house/projector/style-intent.mjs';
-import {directions} from '../tooling/production-house/projector/style-mix.mjs';
+import {directions,roles,storedRole} from '../tooling/production-house/projector/style-mix.mjs';
+import {inLanguage,requestLanguage} from '../tools/cli-language.mjs';
 
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'ph first run '));
 process.env.PH_DATA_DIR=path.join(tmp,'local');
@@ -149,7 +150,7 @@ test('PH-UI-001 the prompt filter counts the same before and after the prompts a
   const {items}=catalog(workspace(),[]);
   const prompts=new Set(json(path.join(APP,'shared/video/editatlas/techniques.json')).techniques.filter(t=>t.prompt?.trim()).map(t=>t.slug));
   assert.ok(items.filter(it=>it.kind==='technique').length>1000);
-  assert.equal(count(items,false),170); // 117 technique guides, 50 style guides, one original exercise, two films
+  assert.equal(count(items,false),235); // 117 technique guides, 59 looks, 56 short edits, one original exercise, two films
   assert.equal(count(items,false),count(index(items,prompts),true));
   // A studio with the full snapshot: every technique has a prompt, and says so before it is read.
   const full=Array.from({length:5},(_,i)=>({kind:'technique',id:'t'+i}));
@@ -252,8 +253,8 @@ test('PH-DATA-002 offline quality, specific prompts and paging agree with the AI
   const cards=run('find','--kind','technique','--min-level','2','--limit','200');
   for(const [id,[vi,en,prompt]] of Object.entries(guides)){
     const card=cards.find(i=>i.id===id);
-    assert.equal(card.summary,vi);
-    assert.equal(card.en,en);
+    assert.equal(card.summary,en);
+    assert.ok(!('vi' in card) && vi!==en,id);
     assert.equal(card.promptText,prompt);
     assert.equal(card.quality.next,'test-prompt');
   }
@@ -270,10 +271,10 @@ test('PH-DATA-002 offline prompt coverage, unique style guidance and role-aware 
   const styles=json(path.join(APP,'shared/video/style-guides.json'));
   const techniques=json(path.join(APP,'shared/video/technique-guides.json'));
   assert.equal(Object.keys(techniques).length,117);
-  assert.equal(new Set(Object.values(styles)).size,50);
-  assert.equal(Object.keys(styles).length,50);
+  assert.equal(new Set(Object.values(styles)).size,115);
+  assert.equal(Object.keys(styles).length,115);
   for(const [id,prompt] of Object.entries(styles)){
-    const matches=items.filter(i=>i.kind==='style' && i.id===id);
+    const matches=items.filter(i=>['style','editstyle'].includes(i.kind) && i.id===id);
     assert.equal(matches.length,1,id);
     assert.equal(matches[0].promptText,prompt);
     assert.ok(prompt.length>=90 && matches[0].vi && matches[0].en,id);
@@ -289,7 +290,8 @@ test('PH-DATA-002 offline prompt coverage, unique style guidance and role-aware 
     const response=await fetch('http://127.0.0.1:'+port+'/production-house/guides/video-knowledge.json?quality=1');
     const {quality}=await response.json();
     assert.equal(quality.byKind.technique.withPrompt,118);
-    assert.equal(quality.byKind.style.withPrompt,52);
+    assert.equal(quality.byKind.style.withPrompt,61);
+    assert.equal(quality.byKind.editstyle.withPrompt,56);
     assert.equal(quality.total,items.length);
   } finally {await server.close();}
 });
@@ -373,7 +375,11 @@ test('PH-DATA-002 a recipe respects a refused subject or voice, and names what i
   }
   assert.ok((await styleCommand(root,['recipe','perfume ad, no text, with a voice-over'])).ingredients.some(i=>i.key.endsWith(':audio-dialogue-editing')));
   assert.equal((await styleCommand(root,['recipe','cafe promo'])).fit,'close');
-  assert.ok((await styleCommand(root,['recipe','horror short story'])).missing.includes('horror'));
+  // Horror has its own look since the found-footage card got a prompt.
+  const horror=await styleCommand(root,['recipe','horror short story']);
+  assert.equal(horror.ingredients[0].key,'style:backrooms');
+  assert.ok(!horror.missing.includes('horror'));
+  assert.ok((await styleCommand(root,['recipe','horror cooking show'])).missing.length);
   assert.deepEqual((await styleCommand(root,['recipe','luxury perfume ad'])).missing,[]);
 });
 test('PH-DATA-002 camera wording is not a product, and a refusal reaches across "or"',async()=>{
@@ -443,4 +449,39 @@ test('PH-DATA-002 local brief recipes explain real cards, respect exclusions and
   assert.ok(!keys(flat).some(k=>/3d|brick-toy|audio-/.test(k)));
   assert.equal((await plan('zxqv blorp')).status,'needs-detail');
   assert.deepEqual(keys(await plan('')),[]);
+});
+test('PH-DATA-002 a refusal at the start, and a list that ends in "and", cover what they name',()=>{
+  const read=q=>{const {wanted,avoided}=readIdea(q);return {wanted:wanted.map(w=>w.id),avoided};};
+  for(const [q,out] of [['Avoid kids, cute pet video',['kids']],['a cute video, no kids, pets and food',['kids','animal','food']],
+    ['không buồn, rùng rợn và u ám, video du lịch',['sad','scary']],['video du lịch, không có trẻ em, thú cưng và đồ ăn',['kids','animal','food']],['perfume ad, no text or music',['music']],
+    ['no kids, pets and shoes, dark and elegant travel film',['kids','animal']],['no text, music and captions, warm and calm film',['music']]]) {
+    const r=read(q);
+    for(const id of out) assert.ok(r.avoided.includes(id) && !r.wanted.includes(id),q+' '+id);
+  }
+  // What follows is a wish, or the subject itself.
+  for(const [q,kept] of [['perfume ad, no text, dark and elegant','luxury'],['not sad, calm and cozy film','cozy'],['perfume ad, no text, glass bottle and flowers','nature'],
+    ['coffee promo, no people, warm and cozy','cozy'],['Avoid scams, a guide for parents','explain'],['ways to avoid debt','money'],['no kids and cute pets','animal']])
+    assert.ok(read(q).wanted.includes(kept),q);
+});
+test('PH-DATA-002 a recipe leaves out every layer named in a refusal list',async()=>{
+  const root=workspace();
+  for(const q of ['20s perfume ad without music, text or captions','20s perfume ad, no captions, music and text','quảng cáo nước hoa 20 giây, không lời đọc, chữ và phụ đề']) {
+    const r=await styleCommand(root,['recipe',q]);
+    assert.ok(r.constraints.noText && !r.constraints.captionsAllowed,q);
+    assert.ok(!r.ingredients.some(i=>i.role==='Chữ'),q);
+  }
+  assert.equal((await styleCommand(root,['recipe','perfume ad, no text on 3d bottle'])).constraints.flat,false);
+});
+test('PH-DATA-002 a command answers in the language of the request',async()=>{
+  const accented=/[ăđơưạảấầẩậắằặẻẽếềểệỉịọốồổộớờởợụủứừửữựỳỷỹ]/i,root=workspace(),say=async args=>inLanguage(await styleCommand(root,args),requestLanguage(args.slice(1)));
+  for(const args of [['recipe','20s vertical perfume ad'],['suggest','a cozy coffee shop'],['show','checklist-ticks'],['show','three-js']])
+    assert.doesNotMatch(JSON.stringify(await say(args)),accented,args.join(' '));
+  const local=await say(['recipe','quảng cáo nước hoa 20 giây']);
+  assert.equal(local.ingredients[0].role,'Phong cách chính');
+  assert.match((await say(['suggest','quán cà phê ấm cúng']))[0].note,accented);
+  const link=await say(['show','transition-liquid-wipe']);
+  assert.match(link.summary,/^Name and link only/);
+  assert.ok(link.genericExercise && link.exercise);
+  // Every role is still accepted back by `style mix`.
+  for(const role of roles) assert.equal(storedRole(inLanguage({role},'en').role),role);
 });

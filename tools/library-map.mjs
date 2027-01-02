@@ -54,12 +54,12 @@ function rank(cards,ids) {
 }
 const codesOf=ids=>[...ids].map(codeOf).join(' ');
 const line=(card,{vi,bare,wanted=[]}={})=>'- '+card.it.id+' · '+(card.it.sample?'(finished sample film) ':'')+(vi?card.it.vi:card.it.en).replace(/\s*\.$/,'.')
-  +(card.kind==='look' && !card.prompt?' (no prompt yet)':'')+(bare?'':' · '+codesOf(card.codes.keys()))
+  +(card.kind!=='technique' && !card.prompt?' (no prompt yet)':'')+(bare?'':' · '+codesOf(card.codes.keys()))
   +(wanted.some(id=>!card.codes.has(id))?' · lacks '+codesOf(wanted.filter(id=>!card.codes.has(id))):'');
 
 const notes=[
   'Codes: M mood, T topic, U use, C craft (technique). A card id is what you pass to `style show` and `style mix`.',
-  'A technique carries only its craft code, so choose it by its line. Looks carry a ready prompt unless marked. Short edits are a described idea without a prompt.',
+  'A technique carries only its craft code, so choose it by its line. Looks and short edits carry a ready prompt unless marked.',
 ];
 export function routerText({cards,counts}) {
   const of=kind=>cards.filter(c=>c.kind===kind),looks=of('look'),edits=of('edit');
@@ -177,7 +177,7 @@ export function mapFiles() {
         +routerText(data)+'\n',
       'docs/LIBRARY-CARDS.md':front('production-house-library-cards','Library cards','One line for each card that can be used now, with its codes.')
         +'One line for each card: id, what it is, codes. Search for a code such as M-CUTE. The [library map](LIBRARY-MAP.md) explains the codes.\n\n'
-        +[...section('Looks',by('look')),...section('Short edits (no prompt)',by('edit')),...section('Techniques',by('technique'))].join('\n').trimEnd()+'\n',
+        +[...section('Looks',by('look')),...section('Short edits',by('edit')),...section('Techniques',by('technique'))].join('\n').trimEnd()+'\n',
     };
   } finally {fs.rmSync(tmp,{recursive:true,force:true});}
 }

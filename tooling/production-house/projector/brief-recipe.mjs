@@ -1,6 +1,6 @@
 // PH-DATA-002. Pure local selection for the CLI and the style mixer.
 // Only use real cards from this workspace. A named film takes precedence over a genre default.
-import {facetOf,fold,hasVoice,plain as spelled,readIdea} from './style-intent.mjs';
+import {facetOf,fold,hasVoice,plain as spelled,readIdea,refusesTo} from './style-intent.mjs';
 import {directions} from './style-mix.mjs';
 import {lang} from './i18n.mjs';
 
@@ -13,6 +13,15 @@ const themes = {
   'telestrator': ({text,has}) => (has('sport') && /\b(analysis|analyse|analyze|breakdown|phan tich)\b/.test(text)) || /\b(match|matches|tactics?|tactical|coach|coaching|football|soccer|basketball|volleyball|tennis|tran dau|chung ket|chien thuat|bong da|bong ro|bong chuyen|hlv|huan luyen)\b/.test(text),
   'midcentury-toon': /\b(cartoon|retro|vintage|1950s|appliances?|washing machine|fridge|hoat hinh|co dien|gia dung|may giat|tu lanh)\b/,
   'news-package': /\b(news|bulletin|roundup|headlines?|stock market|ban tin|tin tuc|thoi su|diem tin|thi truong)\b/,
+  'backrooms': /\b(backrooms?|liminal|found footage|horror|scary|creepy|eerie|haunted|kinh di|rung ron|dang so|hanh lang vang)\b/,
+  'game-show': /\b(game ?shows?|quiz|trivia|year in review|recap|award show|do vui|tong ket|tro choi truyen hinh)\b/,
+  'kino-montage': /\b(constructivis[mt]|montage|collage|milestones?|histor(?:y|ical)|archives?|revolution|cot moc|lich su|tu lieu|cat dan)\b/,
+  'lidar-survey': /\b(lidar|point clouds?|3d scans?|land survey|site survey|surveying|terrain|heritage sites?|quet 3d|khao sat|do dac|dia hinh)\b/,
+  'microgame': /\b(mini ?games?|micro ?games?|comedy|funny|arcade|hai huoc|tro choi nho)\b/,
+  'scifi-toon': /\b(sci ?fi|science fiction|portals?|aliens?|multiverse|cartoon|vien tuong|nguoi ngoai hanh tinh|hoat hinh)\b/,
+  'spy-titles': /\b(sp(?:y|ies)|secret agents?|heist|detectives?|title sequence|1960s|60s|diep vien|gian diep|trinh tham)\b/,
+  'visual-investigation': /\b(investigat\w*|evidence|timeline of|fact check\w*|verif\w+|reconstruct\w*|dieu tra|xac minh|kiem chung|bang chung)\b/,
+  'woodcut': /\b(wood ?cuts?|folk|handicrafts?|artisans?|villages?|fairy tales?|khac go|thu cong|lang nghe|lang que|co tich|dan gian)\b/,
   // Anything small and polished that is sold for beauty. Clothes, shoes and bags are fashion too, but glass light does not suit them.
   'glass-product': ({text,has,raw}) => (has('beauty') && !/\b(shoes?|sneakers?|boots?|heels|sandals?|cloth(?:es|ing)|apparel|fashion|dress(?:es)?|shirts?|t shirts?|jeans|jackets?|coats?|outfits?|lookbook|tailors?|sewing|silk|textiles?|tiem may|tho may|(?:hand)?bags?|backpacks?|quan ao|thoi trang|tui xach|ao dai|ao thun|giay dep|giay chay|giay the thao|vay cuoi|trang phuc)\b/.test(text) && !/(?<!\p{L})(?:giày|dép|áo|váy|đầm|túi|quần)(?!\p{L})/u.test(raw)) || /\b(glass(?! (?:house|building|door|wall|window))|bottles?|perfume|fragrance|serum|skincare|cosmetics?|lotion|(?:face|hand|body|eye) cream|lip balm|makeup|lipstick|jewell?ery|thuy tinh|chai|nuoc hoa|my pham|duong da|cham soc da|son moi|trang suc)\b/.test(text),
 };
@@ -25,7 +34,7 @@ export function briefRecipe(items,brief,{styles,language=lang,pick}={}) {
   const wanted=new Set(idea.wanted.map(w=>w.id));
   const has=(...ids)=>ids.some(id=>wanted.has(id));
   const match=re=>re.test(text);
-  const excludes=words=>new RegExp('\\b(?:no|without|avoid|exclude|not|khong|tranh|bo)(?: (?:dung|co|su dung|them|any|using))? (?:'+words+')\\b').test(text);
+  const excludes=words=>refusesTo(brief,words);
   const silent=excludes('sound|audio|am thanh|tieng') || match(/\b(muted|mute|silent|tat tieng)\b/);
   const noText=excludes('text|on screen text|chu|typography|tieu de');
   const voice=!silent && hasVoice(brief);
@@ -52,7 +61,8 @@ export function briefRecipe(items,brief,{styles,language=lang,pick}={}) {
   const none=()=>({status:'needs-detail',constraints,rows,question:say('Bạn muốn quay chủ thể nào, để làm gì và tạo cảm giác gì?','What should the video show, for whom, and how should it feel?')});
   if(!text || !pool.length) return none();
   const themed=it=>{const theme=Object.hasOwn(themes,it.id) && themes[it.id];return !theme || (theme instanceof RegExp?theme.test(text):theme({text,has,raw:spelled(brief)}));};
-  const ranked=directions(pool,brief,20).filter(r=>r.direct || themed(r.it));
+  // A themed look that does not fit must not take the place of the next one that does.
+  const ranked=[...directions(pool,brief,20).filter(r=>r.direct),...directions(pool.filter(themed),brief,20).filter(r=>!r.direct)];
   const named=pool.find(i=>i.kind+':'+i.id===pick) ??
     pool.find(i=>(' '+text+' ').includes(' '+fold(i.id)+' ') || (i.sample && (' '+text+' ').includes(' '+fold(i.title.split(' · ')[0])+' '))) ??
     ranked.find(r=>r.direct)?.it;

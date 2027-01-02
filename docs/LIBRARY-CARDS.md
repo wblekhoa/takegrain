@@ -23,7 +23,7 @@ One line for each card: id, what it is, codes. Search for a code such as M-CUTE.
 - archive-lighttable · Old photos and papers on a light table, examined with a magnifying glass. Good for retelling history. · T-HISTORY M-SERIOUS M-MYSTERIOUS M-NOSTALGIC U-STORY U-EXPLAIN
 - art-deco · Gilded geometric lines in the style of a vintage hotel. Good for party invitations and luxury brands. · T-FESTIVE T-TRAVEL T-HISTORY M-LUXURY M-NOSTALGIC U-EVENT U-BRAND
 - ascii-crt · Pictures built from text characters on a vintage computer screen. Good for sci-fi, coding and AI topics. · T-TECH T-SCIENCE M-FUTURISTIC M-NOSTALGIC M-MYSTERIOUS U-STORY U-EXPLAIN U-LAUNCH
-- backrooms · Grainy handheld footage in an empty, silent yellow hallway. Good for horror and puzzle stories. (no prompt yet) · T-GAME M-SCARY M-MYSTERIOUS U-STORY U-SHORT
+- backrooms · Grainy handheld footage in an empty, silent yellow hallway. Good for horror and puzzle stories. · T-GAME M-SCARY M-MYSTERIOUS U-STORY U-SHORT
 - blueprint · White-line drawings on blue where machinery comes apart and reassembles. Good for explaining how devices work. · T-TECH T-VEHICLE T-SCIENCE M-SERIOUS M-MINIMAL U-EXPLAIN U-LAUNCH
 - briefing-board · An engineering board with diagrams and test results pinned side by side. Good for comparing options at work. · T-WORK T-SCIENCE M-SERIOUS U-EXPLAIN U-DATA
 - caption-news · Large text runs over real footage, understandable on mute. Good for news roundups and report summaries. · T-NEWS M-SERIOUS M-BOLD U-BULLETIN U-SHORT U-DATA
@@ -35,7 +35,7 @@ One line for each card: id, what it is, codes. Search for a code such as M-CUTE.
 - data-physical · Data turns into real discs stacked on a wood surface. Good for annual reports and fundraising. · T-MONEY T-SCIENCE T-WORK M-SERIOUS M-LUXURY U-DATA
 - dataviz · Charts draw themselves as the narration goes. Good for presenting trends, reports and climate stories. · T-MONEY T-SCIENCE T-NEWS M-SERIOUS M-CALM U-DATA U-EXPLAIN U-STORY
 - engraving · Fine copper engraving lines build a bee, then color bleeds in. Good for science and heritage themes. · T-SCIENCE T-HISTORY T-NATURE M-NOSTALGIC M-SERIOUS M-HANDMADE U-EXPLAIN U-BRAND U-STORY
-- game-show · Colorful flat game show stage, everything bouncing to the beat. Good for a really fun year in review. (no prompt yet) · T-TECH T-GAME M-PLAYFUL M-ENERGETIC U-STORY U-SHORT U-DATA
+- game-show · Colorful flat game show stage, everything bouncing to the beat. Good for a really fun year in review. · T-TECH T-GAME M-PLAYFUL M-ENERGETIC U-STORY U-SHORT U-DATA
 - glass-product · Clear product sparkling under light strips, shot in close-up. Good for tech and cosmetics ads. · T-PRODUCT T-TECH T-BEAUTY M-LUXURY M-FUTURISTIC M-MINIMAL U-AD U-LAUNCH
 - halftone-dossier · Old-style halftone case file prosecuting a fat cat. Good for funny pet clips. · T-ANIMAL M-PLAYFUL M-NOSTALGIC U-SHORT U-STORY
 - hd-2d · Pixel characters walk through a night forest with depth. Good for adventure tales and game introductions. · T-GAME T-FANTASY M-EPIC M-MYSTERIOUS M-NOSTALGIC U-STORY U-AD
@@ -43,11 +43,11 @@ One line for each card: id, what it is, codes. Search for a code such as M-CUTE.
 - impasto · Thickly smeared oil paint, a red umbrella brightens the whole square. Good for emotional music videos. · T-MUSIC T-CULTURE T-CITY M-ROMANTIC M-DREAMY M-INSPIRING U-MUSICVIDEO U-STORY U-AD
 - ink-wash · Black ink bleeding on white paper, airy mountains and rivers. Good for poetry, wuxia tales and culture. · T-CULTURE T-BOOK T-NATURE M-CALM M-EPIC M-NOSTALGIC U-STORY U-BRAND
 - iso-infographic · Tiny world seen at an angle from above links the stages. Good for explaining production processes. · T-WORK M-PLAYFUL M-MINIMAL U-EXPLAIN U-DATA
-- kino-montage · Archive photos cut into bold diagonal collage. Good for telling a collective's building milestones. (no prompt yet) · T-HISTORY T-WORK M-BOLD M-EPIC M-SERIOUS U-STORY U-BRAND
-- lidar-survey · Millions of light points build a forest and ancient stone walls. Good for land and heritage site surveys. (no prompt yet) · T-SCIENCE T-NATURE T-HISTORY M-MYSTERIOUS M-FUTURISTIC M-SERIOUS U-EXPLAIN U-DATA
+- kino-montage · Archive photos cut into bold diagonal collage. Good for telling a collective's building milestones. · T-HISTORY T-WORK M-BOLD M-EPIC M-SERIOUS U-STORY U-BRAND
+- lidar-survey · Millions of light points build a forest and ancient stone walls. Good for land and heritage site surveys. · T-SCIENCE T-NATURE T-HISTORY M-MYSTERIOUS M-FUTURISTIC M-SERIOUS U-EXPLAIN U-DATA
 - living-screencast · Real app screen with a mascot jumping in to demonstrate. Good for feature tutorials. · T-APP T-TECH M-PLAYFUL M-CUTE U-SCREEN U-HOWTO U-LAUNCH
 - lowpoly-island · Faceted low-poly island grows tile by tile on the sea into a starry night. Good for relaxing content. · T-NATURE T-GAME T-FANTASY M-CALM M-CUTE M-DREAMY U-STORY U-AD
-- microgame · Chain of tiny games switching nonstop, faster and faster. Good for short comedy clips. (no prompt yet) · T-GAME M-PLAYFUL M-ENERGETIC U-SHORT U-HOWTO U-AD
+- microgame · Chain of tiny games switching nonstop, faster and faster. Good for short comedy clips. · T-GAME M-PLAYFUL M-ENERGETIC U-SHORT U-HOWTO U-AD
 - microscope · Lens dives from a tissue slice right into a cell nucleus. Good for explaining biomedicine and skin care. · T-SCIENCE T-HEALTH T-BEAUTY M-SERIOUS M-MYSTERIOUS U-EXPLAIN U-DATA
 - midcentury-toon · Flat 1950s cartoon, a character points out each step. Good for home appliance setup guides. · T-HOME T-PRODUCT M-NOSTALGIC M-PLAYFUL U-HOWTO U-EXPLAIN
 - news-package · TV news bulletin with title bars and price boards. Good for weekly news roundups. · T-NEWS T-TECH T-MONEY M-SERIOUS U-BULLETIN U-DATA
@@ -61,24 +61,24 @@ One line for each card: id, what it is, codes. Search for a code such as M-CUTE.
 - risograph · Slightly misaligned overprinted ink, bright colors on paper. Good for small indie shops and life stories. · T-CITY T-FOOD M-HANDMADE M-PLAYFUL M-NOSTALGIC U-BRAND U-STORY U-EVENT
 - rubber-hose · Old cartoon with rubbery arms and legs, a coffee cup chasing a sugar cube. Good for cheerful food places. · T-FOOD T-KIDS M-PLAYFUL M-NOSTALGIC U-AD U-SHORT U-STORY
 - satellite-briefing · Satellite imagery zooms to a dried-up lake area. Good for explaining geography and climate. · T-SCIENCE T-NATURE T-NEWS M-SERIOUS U-EXPLAIN U-BULLETIN U-DATA
-- scifi-toon · Sci-fi comedy cartoon, characters slip through a portal to a strange universe. Good for fun tech clips. (no prompt yet) · T-SCIENCE T-TECH T-FANTASY M-PLAYFUL M-ENERGETIC U-SHORT U-STORY
+- scifi-toon · Sci-fi comedy cartoon, characters slip through a portal to a strange universe. Good for fun tech clips. · T-SCIENCE T-TECH T-FANTASY M-PLAYFUL M-ENERGETIC U-SHORT U-STORY
 - shadow-puppet · Leather puppets cast shadows on a lit cloth screen. Good for telling myths and traditional festivals. · T-CULTURE T-FANTASY T-FESTIVE M-MYSTERIOUS M-HANDMADE M-EPIC U-STORY U-EVENT
 - silent-film · Black and white silent film with title cards, a boy chases a loaf of bread. Good for warm comedy. · T-FOOD T-PEOPLE M-NOSTALGIC M-PLAYFUL U-STORY U-AD
 - silkscreen-poster · Travel poster in large layered color blocks. Good for showcasing destinations and trips. · T-TRAVEL M-BOLD M-NOSTALGIC M-INSPIRING U-BRAND U-STORY U-EVENT
-- spy-titles · Figures and shapes chase each other like old spy films. Good for event openers. (no prompt yet) · M-MYSTERIOUS M-BOLD M-NOSTALGIC U-EVENT U-SHORT
+- spy-titles · Figures and shapes chase each other like old spy films. Good for event openers. · M-MYSTERIOUS M-BOLD M-NOSTALGIC U-EVENT U-SHORT
 - stained-glass · Church stained glass panes light up with the sun. Good for legends and holiday stories. · T-CULTURE T-FANTASY T-FESTIVE M-EPIC M-MYSTERIOUS U-STORY
 - teardown · Product splits into individual parts in midair. Good for showing a device's inner construction. · T-TECH T-PRODUCT M-MINIMAL M-SERIOUS U-EXPLAIN U-LAUNCH U-AD
 - telestrator · Freeze the match, then draw tactical arrows on it. Good for sports analysis and coaching. · T-SPORT M-SERIOUS M-ENERGETIC U-EXPLAIN U-DATA
 - tilt-shift · Real streets, people and cars look tiny like a model. Good for promoting cities and real estate projects. · T-CITY T-VEHICLE T-HOME M-CUTE M-PLAYFUL U-BRAND U-AD U-STORY
 - ukiyoe · Japanese woodblock print with big waves and a distant mountain. Good for travel, poetry and Japanese culture. · T-CULTURE T-TRAVEL T-NATURE M-CALM M-EPIC U-STORY U-BRAND
 - urban-sketch · Ink pen sketch, then watercolor spreads after a flying conical hat. Good for strolls, architecture, lifestyle. · T-CITY T-TRAVEL T-HOME M-CALM M-HANDMADE M-DREAMY U-STORY U-BRAND
-- visual-investigation · Photos, testimony and timestamps laid on one timeline. Good for reconstructing events and verification. (no prompt yet) · T-NEWS T-HISTORY M-SERIOUS M-MYSTERIOUS U-EXPLAIN U-BULLETIN
+- visual-investigation · Photos, testimony and timestamps laid on one timeline. Good for reconstructing events and verification. · T-NEWS T-HISTORY M-SERIOUS M-MYSTERIOUS U-EXPLAIN U-BULLETIN
 - watercolor · Watercolor strokes bleed seamlessly along the path of rain. Good for nature and science lessons. · T-NATURE T-SCIENCE T-TRAVEL M-CALM M-DREAMY U-EXPLAIN U-STORY
 - white-model · White city model washed in color layer by layer by a projector. Good for urban planning and exhibitions. · T-CITY T-HOME T-HISTORY M-SERIOUS M-FUTURISTIC U-DATA U-EXPLAIN
 - whiteboard · Hand draws on a whiteboard as the lesson is spoken. Good for lessons and science explainers. · T-SCHOOL T-SCIENCE M-MINIMAL M-CALM U-EXPLAIN U-HOWTO
-- woodcut · Heavy black woodcut of a village casting a bell in snow. Good for fairy tales and handicrafts. (no prompt yet) · T-CULTURE T-BOOK M-HANDMADE M-NOSTALGIC M-CALM U-STORY U-BRAND
+- woodcut · Heavy black woodcut of a village casting a bell in snow. Good for fairy tales and handicrafts. · T-CULTURE T-BOOK M-HANDMADE M-NOSTALGIC M-CALM U-STORY U-BRAND
 
-## Short edits (no prompt)
+## Short edits
 
 - battery-drain · A battery icon drains bar by bar until empty. Good for topics about burnout or phones and devices running out of power. · T-TECH T-HEALTH M-SERIOUS M-SAD U-SHORT U-EXPLAIN
 - beat-punch-cut · Shots jump-cut and punch in hard on every drum beat. Good for lively short clips and music videos. · T-MUSIC M-ENERGETIC M-BOLD U-SHORT U-MUSICVIDEO U-AD

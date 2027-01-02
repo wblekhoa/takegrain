@@ -3,7 +3,7 @@
   "techniques": [
     {
       "slug": "motion-ball-bounce",
-      "prompt": "Giảm độ cao sau mỗi lần chạm. Nén khối đúng điểm chạm rồi trở lại thể tích ban đầu."
+      "prompt": "Lower the height after every bounce and shorten the time between contacts to match. Squash the shape on the contact frame only, then return it to its full volume. Check the contact lands on the sound."
     }
   ]
 }

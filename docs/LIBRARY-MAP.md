@@ -17,16 +17,16 @@ Read this before you recommend a look, an effect or a technique. Turn the goal i
 Cards you can use now: 61 looks, 56 short edits, 117 techniques with a prompt.
 
 Codes: M mood, T topic, U use, C craft (technique). A card id is what you pass to `style show` and `style mix`.
-A technique carries only its craft code, so choose it by its line. Looks carry a ready prompt unless marked. Short edits are a described idea without a prompt.
+A technique carries only its craft code, so choose it by its line. Looks and short edits carry a ready prompt unless marked.
 
 ## Moods
 
 | Code | Feeling | Looks + edits | Examples |
 |---|---|---|---|
 | M-COZY | Cozy | 2 + 1 | crayon-book, papercut-red, film-light-leak |
-| M-PLAYFUL | Playful | 16 + 17 | halftone-dossier, iso-infographic, living-screencast, pass-back-duo |
+| M-PLAYFUL | Playful | 16 + 17 | halftone-dossier, iso-infographic, microgame, pass-back-duo |
 | M-CUTE | Cute | 8 + 0 | paper-popup, crayon-book, tilt-shift, living-screencast |
-| M-ENERGETIC | Energetic | 8 + 13 | telestrator, countdown, city-symphony, docs-fly |
+| M-ENERGETIC | Energetic | 8 + 13 | telestrator, countdown, microgame, docs-fly |
 | M-CALM | Calm & relaxing | 10 + 3 | ukiyoe, watercolor, ink-wash, puzzle-fit |
 | M-LUXURY | Luxurious | 4 + 3 | art-deco, dark-keynote, glass-product, glass-glint-sweep |
 | M-MINIMAL | Minimal | 9 + 18 | swiss-motion, pictogram-motion, whiteboard, loop-arrows |
@@ -37,10 +37,10 @@ A technique carries only its craft code, so choose it by its line. Looks carry a
 | M-SAD | Sad & reflective | 1 + 3 | paper-lantern, dissolve-dust |
 | M-SCARY | Scary | 1 + 0 | backrooms |
 | M-EPIC | Epic | 9 + 3 | countdown, stained-glass, city-symphony, monument-word |
-| M-MYSTERIOUS | Mysterious | 10 + 4 | shadow-puppet, spy-titles, lidar-survey, card-pick |
+| M-MYSTERIOUS | Mysterious | 10 + 4 | spy-titles, lidar-survey, shadow-puppet, card-pick |
 | M-DREAMY | Dreamy | 6 + 1 | cel-anime-80s, paper-popup, watercolor, dissolve-dust |
-| M-HANDMADE | Handmade | 8 + 2 | paper-lantern, risograph, woodcut, marker-doodles |
-| M-BOLD | Bold | 6 + 13 | papercut-red, silkscreen-poster, kino-montage, roller-shutter |
+| M-HANDMADE | Handmade | 8 + 2 | woodcut, paper-lantern, risograph, marker-doodles |
+| M-BOLD | Bold | 6 + 13 | kino-montage, papercut-red, silkscreen-poster, roller-shutter |
 | M-INSPIRING | Inspiring | 4 + 5 | silkscreen-poster, one-line, toy-mix-35-20261221, cage-open |
 
 ## Topics
@@ -56,7 +56,7 @@ A technique carries only its craft code, so choose it by its line. Looks carry a
 | T-SCHOOL | Learning | 1 + 3 | whiteboard, chalk-math-board |
 | T-SCIENCE | Science & space | 14 + 1 | countdown, microscope, satellite-briefing, chalk-math-board |
 | T-HEALTH | Health & body | 1 + 1 | microscope, battery-drain |
-| T-TECH | Technology & AI | 10 + 6 | blueprint, hologram-hud, teardown, buffer-wheel |
+| T-TECH | Technology & AI | 10 + 6 | blueprint, game-show, hologram-hud, buffer-wheel |
 | T-APP | Apps & software | 2 + 10 | living-screencast, dark-keynote, form-fill |
 | T-WORK | Work & careers | 4 + 10 | briefing-board, iso-infographic, kino-montage, blueprint-org-chart |
 | T-MONEY | Money & finance | 3 + 5 | data-physical, dataviz, news-package, donut-chart-morph |
@@ -66,14 +66,14 @@ A technique carries only its craft code, so choose it by its line. Looks carry a
 | T-HOME | Homes & architecture | 4 + 0 | midcentury-toon, white-model, tilt-shift, urban-sketch |
 | T-SPORT | Sport & fitness | 1 + 1 | telestrator, outline-slam-words |
 | T-MUSIC | Music & stage | 2 + 4 | impasto, toy-pop-35-20261221, beat-punch-cut |
-| T-GAME | Games | 6 + 2 | hd-2d, pixel-rpg, backrooms, slot-reel |
-| T-HISTORY | History & archives | 8 + 0 | archive-lighttable, newsreel, kino-montage, engraving |
-| T-CULTURE | Culture & tradition | 8 + 0 | stained-glass, ukiyoe, ink-wash, shadow-puppet |
+| T-GAME | Games | 6 + 2 | backrooms, microgame, hd-2d, slot-reel |
+| T-HISTORY | History & archives | 8 + 0 | archive-lighttable, newsreel, kino-montage, visual-investigation |
+| T-CULTURE | Culture & tradition | 8 + 0 | stained-glass, ukiyoe, woodcut, ink-wash |
 | T-FANTASY | Fairy tales & fantasy | 8 + 0 | stained-glass, cel-anime-80s, hd-2d, pixel-rpg |
 | T-CITY | City & streets | 8 + 2 | pictogram-motion, cel-anime-80s, city-symphony, lights-out-neon |
 | T-NEWS | News | 7 + 0 | caption-news, news-package, visual-investigation, countdown |
 | T-FESTIVE | Holidays & weddings | 4 + 3 | art-deco, papercut-red, stained-glass, sticker-poster |
-| T-BOOK | Books & poetry | 4 + 1 | paper-popup, crayon-book, ink-wash, comic-panel |
+| T-BOOK | Books & poetry | 4 + 1 | paper-popup, woodcut, crayon-book, comic-panel |
 | T-PEOPLE | Portraits & people | 2 + 4 | one-line, silent-film, clone-crowd |
 
 ## Uses
@@ -84,13 +84,13 @@ A technique carries only its craft code, so choose it by its line. Looks carry a
 | U-AD | Ads & sales | 14 + 15 | rubber-hose, glass-product, silent-film, card-pick |
 | U-LAUNCH | Launch something new | 10 + 12 | countdown, hologram-hud, dark-keynote, cage-open |
 | U-EXPLAIN | Explain an idea | 20 + 18 | briefing-board, iso-infographic, telestrator, loop-arrows |
-| U-HOWTO | Step-by-step guide | 5 + 5 | midcentury-toon, whiteboard, living-screencast, form-fill |
-| U-STORY | Tell a story | 36 + 8 | archive-lighttable, newsreel, silent-film, comic-panel |
+| U-HOWTO | Step-by-step guide | 5 + 5 | midcentury-toon, microgame, whiteboard, form-fill |
+| U-STORY | Tell a story | 36 + 8 | backrooms, archive-lighttable, newsreel, comic-panel |
 | U-DATA | Present data | 12 + 7 | data-physical, white-model, dataviz, donut-chart-morph |
-| U-BULLETIN | News roundup | 5 + 1 | caption-news, news-package, satellite-briefing, stamp-verdict |
+| U-BULLETIN | News roundup | 5 + 1 | caption-news, news-package, visual-investigation, stamp-verdict |
 | U-SCREEN | Show an app on screen | 2 + 5 | living-screencast, dark-keynote, cursor-clicks |
 | U-SHORT | Short attention clip | 10 + 22 | halftone-dossier, microgame, scifi-toon, buffer-wheel |
-| U-EVENT | Event invitation | 8 + 12 | art-deco, papercut-red, spy-titles, calendar-week-strip |
+| U-EVENT | Event invitation | 8 + 12 | spy-titles, art-deco, papercut-red, calendar-week-strip |
 | U-MEMORY | Memories & thanks | 4 + 7 | newsreel, pixel-rpg, one-line, vhs-pause |
 | U-MUSICVIDEO | Music or lyric video | 3 + 4 | cel-anime-80s, impasto, city-symphony, beat-punch-cut |
 | U-TALK | Real person talking | 0 + 2 | marker-doodles, vhs-pause |

@@ -1194,7 +1194,7 @@ export function createKnowledgeLibrary({ assistant, root, sidebar = null, header
       }
       if (full && it.kind === 'technique' && !it.sourceOnly) {
         // the agent prompt, in English as EditAtlas wrote it (owner 2026-11-11: content stays English)
-        const d = el('details', undefined, 'knowledge-fold'); d.open = true; d.append(el('summary', t('Prompt for AI (EditAtlas, in English)')));
+        const d = el('details', undefined, 'knowledge-fold'); d.open = true; d.append(el('summary', it.sourceLabel ? t('Original prompt · {0}', it.sourceLabel) : t('Prompt for AI (EditAtlas, in English)')));
         const pre = el('pre', t('Reading the prompt…'), 'knowledge-card-text'); d.append(pre); a.append(d);
         if (plainText(itemText(it.extra))) a.append(el('p', plainText(itemText(it.extra)), 'knowledge-meta'));
         promptOf(it.id).then(record => { pre.textContent = techniquePrompt(record) || t('Could not read the prompt. Reload the page to try again.');

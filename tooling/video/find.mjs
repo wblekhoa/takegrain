@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import {searchKnowledge,styleItems} from '../production-house/projector/knowledge-library.mjs';
 import {fold,tellingWords} from '../production-house/projector/style-intent.mjs';
 import {byMeaning} from '../../tools/library-map.mjs';
+import {inLanguage,requestLanguage} from '../../tools/cli-language.mjs';
 import {readLearned} from './learn-style.mjs';
 const args=process.argv.slice(2);
 const flags={}, words=[];
@@ -46,9 +47,10 @@ if(!hits.length && query.trim()) {
   for(const [it,list] of near) if(list.length===most && !partial.has(it)) partial.set(it,list);
   hits=[...partial.keys()];
 }
-// A card named after the word comes before one that only mentions it.
+// A card named after the word comes before one that only mentions it, and one with its own prompt before a bare link.
 const named=it=>(' '+fold(it.title+' '+it.id)+' ').includes(' '+fold(query)+' ')?0:1;
-if(fold(query) && !partial.size) hits=hits.map(it=>[named(it),it]).sort((a,b)=>a[0]-b[0]).map(pair=>pair[1]);
+const ready=it=>it.promptText || it.sample || prompts.has(it.id)?0:1;
+if(fold(query) && !partial.size) hits=hits.map(it=>[named(it),ready(it),it]).sort((a,b)=>a[0]-b[0] || a[1]-b[1]).map(row=>row[2]);
 const result=[];
 let skipped=0;
 for(const it of hits) {
@@ -58,4 +60,4 @@ for(const it of hits) {
   result.push({...it,...(partial.has(it)?{partial:true,matched:partial.get(it)}:{}),quality,...(quality.prompt==='local'?{promptText:prompts.get(it.id)}:{})});
   if(result.length>=limit) break;
 }
-console.log(JSON.stringify(result,null,2));
+console.log(JSON.stringify(inLanguage(result,requestLanguage(query)),null,2));
